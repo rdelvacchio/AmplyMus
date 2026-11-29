@@ -1,0 +1,28 @@
+@startuml Sottosistema_Moderazione
+skinparam componentStyle uml2
+skinparam nodesep 40
+skinparam ranksep 40
+
+component "Moderazione" <<subsystem>> #B3E5FC {
+  component "ModerazioneGUI" as GUI
+  component "ModerazioneController" as Ctrl
+  component "ModerazioneService" as Srv
+  component "ModerazioneDAO" as DAO
+
+  GUI -(0- Ctrl
+  Ctrl -(0- Srv
+  Srv -(0- DAO
+}
+
+interface "AccountService" as IAccSrv
+interface "RecensioniService" as IRecSrv
+interface "SocialService" as ISocSrv
+interface "VerificatoService" as IVerSrv
+interface "JPA" as IJPA
+
+Srv -left-( IAccSrv
+Srv --( IRecSrv
+Srv -right-( ISocSrv
+Srv --( IVerSrv
+DAO -down-( IJPA
+@enduml

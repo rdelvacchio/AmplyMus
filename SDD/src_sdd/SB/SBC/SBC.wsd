@@ -1,0 +1,22 @@
+@startuml
+component "Catalogo" <<subsystem>> #b3e5fc {
+    component CatalogoGUI
+    component CatalogoController
+    component CatalogoService
+    component CatalogoDAO
+
+    CatalogoGUI -(0- CatalogoController
+    CatalogoController -(0- CatalogoService
+    CatalogoService -(0- CatalogoDAO
+}
+
+interface "AccountService" as iAccount
+interface "CatalogoService" as iCatalogo
+interface "IntegrazioneAPIService" as iAPI
+interface "JPA" as iJPA
+
+CatalogoService -left-( iAccount
+CatalogoService -right- iCatalogo
+CatalogoService --( iAPI
+CatalogoDAO --( iJPA
+@enduml

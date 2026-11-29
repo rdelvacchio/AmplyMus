@@ -1,0 +1,84 @@
+@startuml ADG_AmplyMus
+title Diagramma Architetturale (ADG) - AmplyMus (Three-Tier)
+
+skinparam componentStyle uml2
+skinparam packageStyle rectangle
+skinparam nodesep 30
+skinparam ranksep 50
+skinparam defaultTextAlignment center
+
+package "Presentation Tier" as PT #E3F2FD {
+  component "AccountGUI" as AccGUI
+  component "CatalogoGUI" as CatGUI
+  component "RecensioniGUI" as RecGUI
+  component "SocialGUI" as SocGUI
+  component "VerificatoGUI" as VerGUI
+  component "ModerazioneGUI" as ModGUI
+}
+
+package "Application Tier" as AT #FFF8E1 {
+  component "AccountController" as AccCtrl
+  component "CatalogoController" as CatCtrl
+  component "RecensioniController" as RecCtrl
+  component "SocialController" as SocCtrl
+  component "VerificatoController" as VerCtrl
+  component "ModerazioneController" as ModCtrl
+
+  component "AccountService" as AccSrv
+  component "CatalogoService" as CatSrv
+  component "RecensioniService" as RecSrv
+  component "SocialService" as SocSrv
+  component "VerificatoService" as VerSrv
+  component "ModerazioneService" as ModSrv
+}
+
+package "Data Tier" as DT #E8F5E9 {
+  component "AccountDAO" as AccDAO
+  component "CatalogoDAO" as CatDAO
+  component "RecensioniDAO" as RecDAO
+  component "SocialDAO" as SocDAO
+  component "VerificatoDAO" as VerDAO
+  component "ModerazioneDAO" as ModDAO
+  component "IntegrazioneAPI" as ApiComp
+
+  component "Storage JPA" as JPA
+}
+
+package "Sistemi Esterni" as EXT #F3E5F5 {
+  component "ATT_API\n(Deezer)" <<external>> as ATT
+  database "Database\n(Supabase)" as DB
+}
+
+' --- Flusso verticale principale (Ball-and-Socket: -(0- ) ---
+AccGUI -(0- AccCtrl
+CatGUI -(0- CatCtrl
+RecGUI -(0- RecCtrl
+SocGUI -(0- SocCtrl
+VerGUI -(0- VerCtrl
+ModGUI -(0- ModCtrl
+
+AccCtrl -(0- AccSrv
+CatCtrl -(0- CatSrv
+RecCtrl -(0- RecSrv
+SocCtrl -(0- SocSrv
+VerCtrl -(0- VerSrv
+ModCtrl -(0- ModSrv
+
+AccSrv -(0- AccDAO
+CatSrv -(0- CatDAO
+CatSrv -(0- ApiComp
+RecSrv -(0- RecDAO
+SocSrv -(0- SocDAO
+VerSrv -(0- VerDAO
+ModSrv -(0- ModDAO
+
+AccDAO -(0- JPA
+CatDAO -(0- JPA
+RecDAO -(0- JPA
+SocDAO -(0- JPA
+VerDAO -(0- JPA
+ModDAO -(0- JPA
+
+JPA -(0- DB : <<JDBC>>
+ApiComp -(0- ATT : <<REST / HTTPS>>
+@enduml

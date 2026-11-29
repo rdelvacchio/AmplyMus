@@ -1,0 +1,16 @@
+@startuml Sottosistema_IntegrazioneAPI
+left to right direction
+skinparam componentStyle uml2
+skinparam nodesep 60
+skinparam ranksep 80
+
+interface "IntegrazioneAPIService" as IApiSrv
+interface "ATT_API\n(Deezer REST/HTTPS)" as IATT
+
+component "Integrazione API" <<subsystem>> #B3E5FC {
+  component "IntegrazioneAPIService" as Srv
+}
+
+IApiSrv )-- Srv
+Srv --( IATT
+@enduml

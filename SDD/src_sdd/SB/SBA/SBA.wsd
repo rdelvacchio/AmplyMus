@@ -1,0 +1,22 @@
+@startuml Sottosistema_Account
+skinparam componentStyle uml2
+skinparam nodesep 40
+skinparam ranksep 40
+
+component "Account" <<subsystem>> #B3E5FC {
+  component "AccountGUI" as GUI
+  component "AccountController" as Ctrl
+  component "AccountService" as Srv
+  component "AccountDAO" as DAO
+
+  GUI -(0- Ctrl
+  Ctrl -(0- Srv
+  Srv -(0- DAO
+}
+
+interface "AccountService" as IAccSrv
+interface "JPA" as IJPA
+
+Srv -- IAccSrv
+DAO -down-( IJPA
+@enduml

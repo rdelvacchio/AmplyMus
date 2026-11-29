@@ -1,0 +1,26 @@
+@startuml Sottosistema_Recensioni
+skinparam componentStyle uml2
+skinparam nodesep 40
+skinparam ranksep 40
+
+component "Recensioni" <<subsystem>> #B3E5FC {
+  component "RecensioniGUI" as GUI
+  component "RecensioniController" as Ctrl
+  component "RecensioniService" as Srv
+  component "RecensioniDAO" as DAO
+
+  GUI -(0- Ctrl
+  Ctrl -(0- Srv
+  Srv -(0- DAO
+}
+
+interface "RecensioniService" as IRecSrv
+interface "AccountService" as IAccSrv
+interface "CatalogoService" as ICatSrv
+interface "JPA" as IJPA
+
+Srv -right- IRecSrv
+Srv -left-( IAccSrv
+Srv --( ICatSrv
+DAO -down-( IJPA
+@enduml

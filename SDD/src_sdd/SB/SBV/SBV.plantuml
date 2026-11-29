@@ -1,0 +1,30 @@
+@startuml Sottosistema_Verificato
+skinparam componentStyle uml2
+skinparam nodesep 40
+skinparam ranksep 40
+ 
+component "Verificato" <<subsystem>> #B3E5FC {
+  component "VerificatoGUI" as GUI
+  component "VerificatoController" as Ctrl
+  component "VerificatoService" as Srv
+  component "VerificatoDAO" as DAO
+ 
+  GUI -(0- Ctrl
+  Ctrl -(0- Srv
+  Srv -(0- DAO
+}
+ 
+interface "VerificatoService" as IVerSrv
+interface "AccountService" as IAccSrv
+interface "CatalogoService" as ICatSrv
+interface "RecensioniService" as IRecSrv
+interface "SocialService" as ISocSrv
+interface "JPA" as IJPA
+ 
+Srv -left- IVerSrv
+Srv -right-( IAccSrv
+Srv --( ICatSrv
+Srv --( IRecSrv
+Srv --( ISocSrv
+DAO --( IJPA
+@enduml

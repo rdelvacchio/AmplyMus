@@ -1,0 +1,26 @@
+@startuml Sottosistema_Social
+skinparam componentStyle uml2
+skinparam nodesep 40
+skinparam ranksep 40
+
+component "Social" <<subsystem>> #B3E5FC {
+  component "SocialGUI" as GUI
+  component "SocialController" as Ctrl
+  component "SocialService" as Srv
+  component "SocialDAO" as DAO
+
+  GUI -(0- Ctrl
+  Ctrl -(0- Srv
+  Srv -(0- DAO
+}
+
+interface "SocialService" as ISocSrv
+interface "AccountService" as IAccSrv
+interface "RecensioniService" as IRecSrv
+interface "JPA" as IJPA
+
+Srv -right- ISocSrv
+Srv --( IAccSrv
+Srv -left-( IRecSrv
+DAO -down-( IJPA
+@enduml
