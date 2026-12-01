@@ -1,0 +1,100 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam classFontStyle bold
+skinparam roundcorner 5
+skinparam nodesep 75
+skinparam ranksep 115
+hide circle
+
+' --- FASCIA 1: ATTORI ---
+
+class RichiestaVerifica {
+  motivazione : String
+  data : Date
+}
+
+class Utente {
+  username : String
+  email : String
+  password : String
+  bio : String
+  immagine : String
+  amministratore : boolean
+  verificato : boolean
+}
+
+' --- FASCIA 2: MODERAZIONE, ENTITÀ DEEZER E PLAYLIST (ORDINATE DA SINISTRA A DESTRA) ---
+
+class Segnalazione {
+  motivo : String
+  data : Date
+}
+
+class Commento {
+  testo : String
+  data : Date
+}
+
+class Artista {
+  idAPI : String
+}
+
+class Album {
+  idAPI : String
+}
+
+class Brano {
+  idAPI : String
+}
+
+class Playlist {
+  titolo : String
+}
+
+' --- FASCIA 3: RECENSIONE ---
+
+class Recensione {
+  titolo : String
+  testo : String
+  valutazione : int
+  data : Date
+}
+
+' --- ALLINEAMENTO ORIZZONTALE DELLA FASCIA CENTRALE ---
+
+Segnalazione -[hidden]right- Commento
+Commento -[hidden]right- Artista
+Artista -[hidden]right- Album
+Album -[hidden]right- Brano
+
+' --- ASSOCIAZIONI FASCIA 1 ---
+
+RichiestaVerifica "0..1" -- "1" Utente : invia
+Utente "*" -- "*" Utente : segue >
+
+' --- ASSOCIAZIONI DA UTENTE VERSO FASCIA 2 E 3 (VENTAGLIO SENZA INCROCI) ---
+
+Utente "1" -down- "*" Segnalazione : effettua
+Utente "1" -down- "*" Commento : scrive
+Utente "1" -down- "*" Recensione : scrive
+Utente "*" -down- "*" Recensione : like
+Utente "*" -down- "*" Artista : preferiti
+Utente "*" -down- "*" Album : preferiti
+Utente "*" -down- "*" Brano : preferiti
+Utente "1" -down- "*" Playlist : crea
+
+' --- ASSOCIAZIONI INTERNE FASCIA 2 ---
+
+Segnalazione "*" -right- "0..1" Commento : riguarda
+Brano "*" -right-o "*" Playlist : contiene
+
+' --- ASSOCIAZIONI VERSO RECENSIONE (TUTTE DALL'ALTO, DA SINISTRA A DESTRA) ---
+
+Segnalazione "*" -down- "0..1" Recensione : riguarda
+Commento "*" -down- "1" Recensione : contiene
+Artista "0..1" -down- "*" Recensione : riguarda
+Album "0..1" -down- "*" Recensione : riguarda
+Brano "0..1" -down- "*" Recensione : riguarda
+@enduml

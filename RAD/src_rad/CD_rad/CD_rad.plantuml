@@ -1,0 +1,66 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam linetype polyline
+hide circle
+
+class Utente {
+  username
+  email
+  password
+  bio
+  immagine
+  amministratore
+}
+class UtenteRegistrato {
+}
+class UtenteVerificato
+
+class ContenutoAPI {
+  idAPI
+}
+class Brano
+
+class Recensione {
+  titolo
+  testo
+  valutazione
+  data
+}
+class Commento {
+  testo
+  data
+}
+class Playlist {
+  titolo
+}
+
+class RichiestaVerifica {
+  motivazione
+  data
+}
+class Segnalazione {
+  motivo
+  data
+}
+
+Utente <|-- UtenteRegistrato
+UtenteRegistrato <|-- UtenteVerificato
+
+ContenutoAPI <|-- Brano
+
+UtenteRegistrato "1" -- "*" Recensione : scrive
+Recensione "*" -- "1" ContenutoAPI : riguarda
+Recensione "1" -- "*" Commento : contiene
+UtenteRegistrato "1" -- "*" Commento : scrive
+UtenteRegistrato "*" -- "*" Recensione : like
+UtenteRegistrato "*" -- "*" UtenteRegistrato : segue
+UtenteRegistrato "1" -- "0..1" RichiestaVerifica : invia
+UtenteRegistrato "1" -- "*" Segnalazione : effettua
+Segnalazione "*" -- "0..1" Recensione
+Segnalazione "*" -- "0..1" Commento
+
+UtenteVerificato "1" -- "*" Playlist : crea
+UtenteVerificato "*" -- "*" ContenutoAPI : preferiti
+Playlist " " o-- " " Brano
+@enduml
