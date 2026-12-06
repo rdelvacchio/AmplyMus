@@ -1,0 +1,69 @@
+@startuml adapter
+skinparam classAttributeIconSize 0
+hide empty members
+
+package "it.amplymus.catalogo.service" {
+  class CatalogoServiceImpl <<Client>> {
+    - integrazioneAPI : IntegrazioneAPIService
+    + ricercaContenuti(titolo : String) : RisultatiRicercaDto
+    + consultaInfoBrano(idApi : String) : BranoDto
+    + ascoltaAnteprima(idApiBrano : String) : String
+  }
+}
+
+package "it.amplymus.integrazioneapi" {
+  interface IntegrazioneAPIService <<Target>> {
+    + cercaContenuti(testo : String) : RisultatiRicercaDto
+    + recuperaInfoArtista(idApi : String) : ArtistaDto
+    + recuperaInfoAlbum(idApi : String) : AlbumDto
+    + recuperaInfoBrano(idApi : String) : BranoDto
+    + recuperaAnteprima(idApiBrano : String) : String
+  }
+
+  package "deezer" {
+    class DeezerAdapter <<Adapter>> {
+      - restClient : RestClient
+      + cercaContenuti(testo : String) : RisultatiRicercaDto
+      + recuperaInfoArtista(idApi : String) : ArtistaDto
+      + recuperaInfoAlbum(idApi : String) : AlbumDto
+      + recuperaInfoBrano(idApi : String) : BranoDto
+      + recuperaAnteprima(idApiBrano : String) : String
+      - converti(t : DeezerTrack) : BranoDto
+      - converti(a : DeezerArtist) : ArtistaDto
+      - converti(a : DeezerAlbum) : AlbumDto
+    }
+    class DeezerTrack <<record>>
+    class DeezerArtist <<record>>
+    class DeezerAlbum <<record>>
+    class DeezerSearchResponse <<record>>
+  }
+
+  package "dto" {
+    class ArtistaDto <<record>>
+    class AlbumDto <<record>>
+    class BranoDto <<record>>
+    class RisultatiRicercaDto <<record>>
+  }
+}
+
+package "Servizio esterno" {
+  class "API REST Deezer" as DeezerAPI <<Adaptee>> {
+    + GET /search?q={testo}
+    + GET /artist/{id}
+    + GET /album/{id}
+    + GET /track/{id}
+  }
+}
+
+CatalogoServiceImpl --> IntegrazioneAPIService : usa
+IntegrazioneAPIService <|.. DeezerAdapter
+DeezerAdapter --> DeezerAPI : richieste HTTP (JSON)
+DeezerAdapter ..> DeezerTrack : deserializza
+DeezerAdapter ..> DeezerArtist
+DeezerAdapter ..> DeezerAlbum
+DeezerAdapter ..> DeezerSearchResponse
+DeezerAdapter ..> BranoDto : converte in
+DeezerAdapter ..> ArtistaDto
+DeezerAdapter ..> AlbumDto
+DeezerAdapter ..> RisultatiRicercaDto
+@enduml
