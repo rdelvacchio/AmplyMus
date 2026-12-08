@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section})}">
+<head>
+    <title th:text="|${album.titolo} · ${album.nomeArtista} · AmplyMus|">Album · AmplyMus</title>
+</head>
+<body>
+<section>
+    <!-- TESTATA -->
+    <div class="content-hero">
+        <img class="content-cover" th:src="${album.copertinaUrl}" th:alt="|Copertina di ${album.titolo}|">
+        <div>
+            <span class="content-type">Album</span>
+            <h1 th:text="${album.titolo}">Titolo</h1>
+            <a class="content-artist" th:href="${album.idApiArtista != null} ? @{/artista/{id}(id=${album.idApiArtista})} : '#'"
+               th:text="${album.nomeArtista}">Artista</a>
+            <div class="content-meta">
+                <span th:if="${!#lists.isEmpty(album.generi)}"><i class="bi bi-tag"></i><th:block th:text="${#strings.listJoin(album.generi, ', ')}">Rock</th:block></span>
+                <span><i class="bi bi-music-note-list"></i><th:block th:text="|${#lists.size(album.brani)} brani|">11 brani</th:block></span>
+                <a th:if="${album.idApiArtista != null}" th:href="@{/artista/{id}(id=${album.idApiArtista})}">Vai all'artista <i class="bi bi-arrow-right"></i></a>
+            </div>
+            <form th:if="${verificatoCorrente}" class="mt-3" method="post"
+                  th:action="${preferito} ? @{/preferiti/album/{id}/rimuovi(id=${album.idApi})} : @{/preferiti/album/{id}(id=${album.idApi})}">
+                <button class="button button-secondary button-small" type="submit">
+                    <i th:class="${preferito} ? 'bi bi-heart-fill' : 'bi bi-heart'"></i>
+                    <th:block th:text="${preferito} ? 'Nei preferiti' : 'Aggiungi ai preferiti'">Aggiungi ai preferiti</th:block>
+                </button>
+            </form>
+        </div>
+        <div th:replace="~{fragments/contenuto :: valutazione}"></div>
+    </div>
+
+    <div class="row g-4 mt-1">
+        <div class="col-lg-8">
+            <!-- Elenco dei brani + anteprima -->
+            <div class="panel">
+                <h2 class="panel-title"><i class="bi bi-list-ol"></i> Elenco dei brani</h2>
+                <audio id="player" preload="none"></audio>
+                <ol class="track-list">
+                    <li th:each="b : ${album.brani}">
+                        <a th:href="@{/brano/{id}(id=${b.idApi})}" th:text="${b.titolo}">Brano</a>
+                        <span class="track-duration" th:text="|${b.durataSecondi / 60}:${#numbers.formatInteger(b.durataSecondi % 60, 2)}|">3:17</span>
+                        <button type="button" class="btn-play" th:attr="data-anteprima=${b.anteprimaUrl}" th:disabled="${b.anteprimaUrl == null}"
+                                th:title="${b.anteprimaUrl == null} ? 'Anteprima non disponibile' : 'Ascolta 30 secondi'">
+                            <i class="bi bi-play-circle"></i>
+                        </button>
+                    </li>
+                </ol>
+                <p class="muted mb-0" th:if="${#lists.isEmpty(album.brani)}">Elenco brani non disponibile.</p>
+            </div>
+            <div th:replace="~{fragments/contenuto :: recensioni}"></div>
+        </div>
+        <div class="col-lg-4">
+            <div th:replace="~{fragments/contenuto :: scrivi}"></div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section})}">
+<head>
+    <title th:text="|${profilo.utente.username} · AmplyMus|">Profilo · AmplyMus</title>
+</head>
+<body>
+<section th:with="u=${profilo.utente}">
+    <!-- TESTATA PROFILO -->
+    <div class="profile-header">
+        <span class="avatar avatar-lg avatar-violet" th:text="${#strings.toUpperCase(#strings.substring(u.username, 0, 2))}">LM</span>
+        <div class="profile-info">
+            <p class="eyebrow mb-1" th:if="${u.verificato}"><span class="eyebrow-dot"></span>Utente verificato</p>
+            <h1><th:block th:text="${u.username}">utente</th:block>
+                <i class="bi bi-patch-check-fill verified" th:if="${u.verificato}" title="Utente verificato"></i></h1>
+            <p th:text="${u.bio != null} ? ${u.bio} : 'Nessuna biografia.'">Bio</p>
+            <div class="profile-counters">
+                <span><strong th:text="${profilo.numeroFollower}">0</strong> follower</span>
+                <span><strong th:text="${profilo.numeroSeguiti}">0</strong> seguiti</span>
+                <span><strong th:text="${#lists.size(profilo.recensioni)}">0</strong> recensioni</span>
+            </div>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a th:if="${profilo.profiloProprio}" class="button button-secondary" th:href="@{/account/modifica}"><i class="bi bi-pencil"></i> Modifica profilo</a>
+            <a th:if="${profilo.profiloProprio and !u.verificato}" class="button button-primary" th:href="@{/verifica}"><i class="bi bi-patch-check"></i> Richiedi verifica</a>
+            <!-- Segui / smetti -->
+            <form th:if="${!profilo.profiloProprio and usernameCorrente != null}" method="post"
+                  th:action="${profilo.seguitoDaUtenteCorrente} ? @{/profilo/{u}/smetti(u=${u.username})} : @{/profilo/{u}/segui(u=${u.username})}">
+                <button th:class="${profilo.seguitoDaUtenteCorrente} ? 'button button-secondary' : 'button button-primary'" type="submit">
+                    <i th:class="${profilo.seguitoDaUtenteCorrente} ? 'bi bi-person-check' : 'bi bi-person-plus'"></i>
+                    <th:block th:text="${profilo.seguitoDaUtenteCorrente} ? 'Segui già' : 'Segui'">Segui</th:block>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- STATISTICHE (solo verificati) -->
+    <div class="stat-grid" th:if="${statistiche != null}">
+        <div class="stat"><strong th:text="${statistiche.numeroRecensioni}">0</strong><span>Recensioni scritte</span></div>
+        <div class="stat"><strong th:text="${statistiche.likeRicevuti}">0</strong><span>Like ricevuti</span></div>
+        <div class="stat"><strong th:text="${statistiche.commentiRicevuti}">0</strong><span>Commenti ricevuti</span></div>
+    </div>
+
+    <!-- SCHEDE (Bootstrap tab) -->
+    <ul class="tabs nav" role="tablist">
+        <li role="presentation"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-recensioni" type="button" role="tab">Recensioni</button></li>
+        <li role="presentation" th:if="${u.verificato}"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#liste" type="button" role="tab">Liste a tema</button></li>
+        <li role="presentation" th:if="${u.verificato}"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-preferiti" type="button" role="tab">Preferiti</button></li>
+    </ul>
+
+    <div class="tab-content">
+        <div class="tab-pane fade show active" id="tab-recensioni" role="tabpanel">
+            <th:block th:if="${#lists.isEmpty(profilo.recensioni)}">
+                <div th:replace="~{fragments/componenti :: vuoto('bi-chat-square-text', 'Ancora nessuna recensione', 'Le recensioni di questo utente appariranno qui.')}"></div>
+            </th:block>
+            <div class="review-grid">
+                <th:block th:each="r : ${profilo.recensioni}"><article th:replace="~{fragments/componenti :: cardRecensione(${r})}"></article></th:block>
+            </div>
+        </div>
+
+        <!-- Liste a tema -->
+        <div class="tab-pane fade" id="liste" role="tabpanel" th:if="${u.verificato}">
+            <div class="panel">
+                <h2 class="panel-title"><i class="bi bi-music-note-list"></i> Liste a tema
+                    <a th:if="${profilo.profiloProprio}" class="button button-primary button-small ms-auto" th:href="@{/playlist/nuova}"><i class="bi bi-plus-lg"></i> Nuova lista</a>
+                </h2>
+                <p class="muted mb-0" th:if="${#lists.isEmpty(playlist)}">Nessuna lista.</p>
+                <ul class="list-rows">
+                    <li th:each="p : ${playlist}">
+                        <span class="icon-box"><i class="bi bi-music-note-beamed"></i></span>
+                        <div class="grow">
+                            <strong th:text="${p.titolo}">Lista</strong>
+                            <small th:text="${p.numeroBrani == 1} ? '1 brano' : |${p.numeroBrani} brani|">0 brani</small>
+                        </div>
+                        <a class="button button-secondary button-small" th:href="@{/playlist/{id}(id=${p.id})}">Apri</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Preferiti -->
+        <div class="tab-pane fade" id="tab-preferiti" role="tabpanel" th:if="${u.verificato}">
+            <p class="muted" th:if="${#lists.isEmpty(preferiti)}">Nessun preferito.</p>
+            <div class="media-grid">
+                <a class="media-card" th:each="c : ${preferiti}" th:href="@{${c.percorso()}}"
+                   th:classappend="${c.tipo.name() == 'ARTISTA'} ? 'media-card-round'">
+                    <img th:src="${c.immagineUrl}" th:alt="${c.titolo}" loading="lazy">
+                    <strong th:text="${c.titolo}">Titolo</strong>
+                    <small th:text="${c.nomeArtista != null} ? ${c.nomeArtista} : 'Artista'">Artista</small>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

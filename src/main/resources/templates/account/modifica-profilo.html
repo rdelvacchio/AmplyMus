@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section})}">
+<head>
+    <title>Modifica profilo · AmplyMus</title>
+</head>
+<body>
+<section>
+    <div class="form-card form-card-wide">
+        <p class="eyebrow"><span class="eyebrow-dot"></span>Il tuo account</p>
+        <h1>Modifica profilo</h1>
+        <p class="lead-text">Aggiorna email, biografia, immagine e password.</p>
+
+        <form th:action="@{/account/modifica}" th:object="${modificaProfiloForm}" method="post" novalidate>
+            <div class="mb-3">
+                <label class="form-label" for="username">Username</label>
+                <input class="form-control" id="username" th:value="${usernameCorrente}" disabled>
+                <div class="form-text">Lo username non si può cambiare.</div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="email">Email</label>
+                <input class="form-control" id="email" type="email" th:field="*{email}"
+                       th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'">
+                <div class="invalid-feedback" th:errors="*{email}">Errore</div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="bio">Biografia</label>
+                <textarea class="form-control" id="bio" rows="3" th:field="*{bio}" maxlength="500"
+                          th:classappend="${#fields.hasErrors('bio')} ? 'is-invalid'"></textarea>
+                <div class="invalid-feedback" th:errors="*{bio}">Errore</div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="immagine">Immagine del profilo (URL)</label>
+                <input class="form-control" id="immagine" type="url" th:field="*{immagine}" placeholder="https://...">
+                <div class="form-text">Lascia vuoto per l'immagine di default.</div>
+            </div>
+            <div class="mb-4">
+                <label class="form-label" for="nuovaPassword">Nuova password</label>
+                <input class="form-control" id="nuovaPassword" type="password" th:field="*{nuovaPassword}" autocomplete="new-password"
+                       data-controllo-password="requisiti-nuova-password"
+                       th:classappend="${#fields.hasErrors('nuovaPassword')} ? 'is-invalid'">
+                <div class="form-text">Lascia vuoto per non cambiarla.</div>
+                <ul class="password-requisiti" id="requisiti-nuova-password">
+                    <li data-regola="lunghezza"><i class="bi bi-circle"></i> Almeno 8 caratteri</li>
+                    <li data-regola="minuscola"><i class="bi bi-circle"></i> Una lettera minuscola</li>
+                    <li data-regola="maiuscola"><i class="bi bi-circle"></i> Una lettera maiuscola</li>
+                    <li data-regola="numero"><i class="bi bi-circle"></i> Un numero</li>
+                    <li data-regola="simbolo"><i class="bi bi-circle"></i> Un simbolo (es. ! ? @ #)</li>
+                </ul>
+                <div class="invalid-feedback" th:errors="*{nuovaPassword}">Errore</div>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <button class="button button-primary" type="submit">Salva modifiche</button>
+                <a class="button button-secondary" th:href="@{/profilo}">Annulla</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Eliminazione account -->
+    <div class="form-card form-card-wide">
+        <h2 class="panel-title"><i class="bi bi-exclamation-triangle"></i> Elimina account</h2>
+        <p class="muted small">Verranno eliminati anche recensioni, commenti, like, liste e preferiti. Non si può annullare.</p>
+        <button class="button button-danger" type="button" data-bs-toggle="modal" data-bs-target="#confermaEliminaAccount">
+            <i class="bi bi-trash"></i> Elimina il mio account
+        </button>
+    </div>
+
+    <div class="modal fade" id="confermaEliminaAccount" tabindex="-1" aria-labelledby="titoloEliminaAccount" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5" id="titoloEliminaAccount">Eliminare definitivamente l'account?</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Chiudi"></button>
+                </div>
+                <div class="modal-body">Tutti i tuoi contenuti verranno cancellati.</div>
+                <div class="modal-footer">
+                    <button type="button" class="button button-secondary" data-bs-dismiss="modal">Annulla</button>
+                    <form method="post" th:action="@{/account/elimina}">
+                        <button class="button button-danger" type="submit">Elimina account</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

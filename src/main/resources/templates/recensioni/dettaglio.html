@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section})}">
+<head>
+    <title th:text="|${recensione.titolo} · AmplyMus|">Recensione · AmplyMus</title>
+</head>
+<body>
+<section th:with="r=${recensione}, mia=${usernameCorrente != null and usernameCorrente == recensione.autoreUsername}">
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <!-- La recensione -->
+            <article class="panel">
+                <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+                    <a class="link-plain d-flex align-items-center gap-3" th:href="@{${r.contenuto.percorso()}}">
+                        <img class="rounded-3" th:src="${r.contenuto.immagineUrl}" alt="" width="64" height="64">
+                        <span>
+                            <span th:replace="~{fragments/componenti :: tipo(${r.contenuto.tipo})}"></span>
+                            <strong class="d-block" th:text="${r.contenuto.titolo}">Titolo</strong>
+                            <small class="muted" th:text="${r.contenuto.nomeArtista}">Artista</small>
+                        </span>
+                    </a>
+                    <span class="rating ms-auto fs-5"><i class="bi bi-star-fill"></i> <th:block th:text="${r.valutazione}">5</th:block><span>/5</span></span>
+                </div>
+
+                <h1 class="h3 fw-bold" th:text="${r.titolo}">Titolo</h1>
+                <p class="fs-6" th:text="${r.testo}">Testo</p>
+                <a th:replace="~{fragments/componenti :: autore(${r.autoreUsername}, ${r.autoreVerificato}, ${r.data})}"></a>
+
+                <div class="review-footer">
+                    <div th:replace="~{fragments/componenti :: azioniRecensione(${r})}"></div>
+                </div>
+
+                <!-- Solo l'autore: modifica / elimina -->
+                <div class="review-actions mt-3" th:if="${mia}">
+                    <a th:unless="${adminCorrente}" class="button button-secondary button-small" th:href="@{/recensione/{id}/modifica(id=${r.id})}"><i class="bi bi-pencil"></i> Modifica</a>
+                    <button class="button button-danger button-small" type="button" data-bs-toggle="modal" data-bs-target="#confermaElimina">
+                        <i class="bi bi-trash"></i> Elimina
+                    </button>
+                </div>
+            </article>
+
+            <!-- Commenti -->
+            <div class="panel" id="commenti">
+                <h2 class="panel-title"><i class="bi bi-chat"></i> Commenti (<th:block th:text="${#lists.size(commenti)}">0</th:block>)</h2>
+                <p class="muted" th:if="${#lists.isEmpty(commenti)}">Nessun commento. Scrivi il primo!</p>
+                <div class="comment" th:each="c : ${commenti}">
+                    <span th:replace="~{fragments/componenti :: avatar(${c.autoreUsername})}"></span>
+                    <div class="comment-body">
+                        <a class="link-plain" th:href="@{/profilo/{u}(u=${c.autoreUsername})}"><strong th:text="${c.autoreUsername}">utente</strong>
+                            <i class="bi bi-patch-check-fill verified" th:if="${c.autoreVerificato}"></i></a>
+                        <small th:text="${#temporals.format(c.data, 'd MMM, HH:mm')}">data</small>
+                        <p th:text="${c.testo}">Testo</p>
+                        <div class="review-actions mt-1" th:if="${usernameCorrente != null}">
+                            <form th:if="${usernameCorrente == c.autoreUsername}" method="post" th:action="@{/commento/{id}/elimina(id=${c.id})}">
+                                <button class="button button-ghost button-small" type="submit"><i class="bi bi-trash"></i> Elimina</button>
+                            </form>
+                            <form th:if="${usernameCorrente != c.autoreUsername}" method="post" th:action="@{/commento/{id}/segnala(id=${c.id})}">
+                                <input type="hidden" name="motivo" value="Commento inappropriato">
+                                <button class="button button-ghost button-small" type="submit"><i class="bi bi-flag"></i> Segnala</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <form class="mt-3" th:if="${usernameCorrente != null}" th:action="@{/recensione/{id}/commento(id=${r.id})}"
+                      th:object="${commentoForm}" method="post" novalidate>
+                    <label class="form-label" for="testoCommento">Il tuo commento</label>
+                    <textarea class="form-control" id="testoCommento" rows="3" th:field="*{testo}" maxlength="1000"
+                              th:classappend="${#fields.hasErrors('testo')} ? 'is-invalid'" placeholder="Scrivi qualcosa..."></textarea>
+                    <div class="invalid-feedback" th:errors="*{testo}">Errore</div>
+                    <button class="button button-primary button-small mt-2" type="submit"><i class="bi bi-send"></i> Commenta</button>
+                </form>
+                <p class="muted mt-3 mb-0" th:if="${usernameCorrente == null}"><a class="text-link" th:href="@{/login}">Accedi</a> per commentare.</p>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <!-- Segnala -->
+            <div class="panel" id="segnala" th:if="${usernameCorrente != null and !mia}">
+                <h2 class="panel-title"><i class="bi bi-flag"></i> Segnala recensione</h2>
+                <p class="muted small">Se la recensione è offensiva o fuori tema, avvisa gli amministratori.</p>
+                <form th:action="@{/recensione/{id}/segnala(id=${r.id})}" th:object="${segnalazioneForm}" method="post">
+                    <label class="form-label" for="motivo">Motivo</label>
+                    <select class="form-select mb-3" id="motivo" th:field="*{motivo}">
+                        <option value="">Scegli un motivo...</option>
+                        <option value="Linguaggio offensivo">Linguaggio offensivo</option>
+                        <option value="Spam / pubblicità">Spam / pubblicità</option>
+                        <option value="Contenuto non pertinente">Contenuto non pertinente</option>
+                        <option value="Altro">Altro</option>
+                    </select>
+                    <button class="button button-danger w-100" type="submit">Invia segnalazione</button>
+                </form>
+            </div>
+            <div class="panel">
+                <h2 class="panel-title"><i class="bi bi-music-note"></i> Vai al contenuto</h2>
+                <a class="media-card" th:href="@{${r.contenuto.percorso()}}">
+                    <img th:src="${r.contenuto.immagineUrl}" th:alt="${r.contenuto.titolo}">
+                    <strong th:text="${r.contenuto.titolo}">Titolo</strong>
+                    <small>Leggi tutte le recensioni</small>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modale di conferma eliminazione (Bootstrap) -->
+    <div class="modal fade" id="confermaElimina" tabindex="-1" aria-labelledby="titoloElimina" aria-hidden="true" th:if="${mia}">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5" id="titoloElimina">Eliminare la recensione?</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Chiudi"></button>
+                </div>
+                <div class="modal-body">Verranno eliminati anche like e commenti. L'operazione non si può annullare.</div>
+                <div class="modal-footer">
+                    <button type="button" class="button button-secondary" data-bs-dismiss="modal">Annulla</button>
+                    <form method="post" th:action="@{/recensione/{id}/elimina(id=${r.id})}">
+                        <button class="button button-danger" type="submit">Elimina</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

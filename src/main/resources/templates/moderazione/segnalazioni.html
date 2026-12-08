@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section})}">
+<head>
+    <title>Segnalazioni · Area riservata · AmplyMus</title>
+</head>
+<body>
+<section>
+    <div class="admin-layout">
+        <nav th:replace="~{moderazione/menu :: menu(${#lists.size(segnalazioni)}, ${numeroRichieste})}"></nav>
+
+        <div>
+            <div class="page-header">
+                <h1>Segnalazioni</h1>
+                <p>Recensioni e commenti segnalati dagli utenti. Rimuovi il contenuto o archivia la segnalazione.</p>
+            </div>
+
+            <div class="panel">
+                <th:block th:if="${#lists.isEmpty(segnalazioni)}">
+                    <div th:replace="~{fragments/componenti :: vuoto('bi-check2-circle', 'Nessuna segnalazione', 'Tutto tranquillo per ora.')}"></div>
+                </th:block>
+
+                <article class="report" th:each="s : ${segnalazioni}">
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <span class="content-type" th:text="${s.tipoContenuto == 'RECENSIONE'} ? 'Recensione' : 'Commento'">Recensione</span>
+                        <strong th:text="${s.motivo}">Motivo</strong>
+                        <span class="report-meta ms-auto"
+                              th:text="|segnalata da ${s.autoreSegnalazione} · ${#temporals.format(s.data, 'd MMM, HH:mm')}|">da utente</span>
+                    </div>
+                    <blockquote>
+                        <span th:text="${s.testoContenuto}">Testo segnalato</span>
+                        <footer class="report-meta mt-1">— <a class="text-link" th:href="@{/profilo/{u}(u=${s.autoreContenuto})}" th:text="${s.autoreContenuto}">autore</a></footer>
+                    </blockquote>
+                    <div class="report-actions">
+                        <a class="button button-ghost button-small"
+                           th:href="@{/recensione/{id}(id=${s.idRecensione})}" target="_blank"><i class="bi bi-box-arrow-up-right"></i> Apri</a>
+                        <form method="post" th:action="${s.tipoContenuto == 'RECENSIONE'} ? @{/admin/recensioni/{id}/rimuovi(id=${s.idContenuto})} : @{/admin/commenti/{id}/rimuovi(id=${s.idContenuto})}">
+                            <button class="button button-danger button-small" type="submit"><i class="bi bi-trash"></i> Rimuovi contenuto</button>
+                        </form>
+                        <form method="post" th:action="@{/admin/utenti/{u}/rimuovi(u=${s.autoreContenuto})}">
+                            <button class="button button-danger button-small" type="submit"><i class="bi bi-person-x"></i> Rimuovi utente</button>
+                        </form>
+                        <form method="post" th:action="@{/admin/segnalazioni/{id}/archivia(id=${s.id})}">
+                            <button class="button button-secondary button-small" type="submit"><i class="bi bi-archive"></i> Archivia</button>
+                        </form>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

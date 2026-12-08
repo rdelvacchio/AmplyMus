@@ -5,7 +5,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
 public class AmplymusApplication {
-	public static void main(String[] args) {
-		SpringApplication.run(AmplymusApplication.class, args);
-	}
+    public static void main(String[] args) {
+        SpringApplication.run(AmplymusApplication.class, args);
+    }
 }

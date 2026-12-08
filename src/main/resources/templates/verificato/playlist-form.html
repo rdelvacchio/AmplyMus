@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section})}">
+<head>
+    <title>Lista a tema · AmplyMus</title>
+</head>
+<body>
+<!-- Usata sia per "Nuova lista" sia per "Rinomina": cambia solo l'azione del form -->
+<section>
+    <div class="form-card">
+        <p class="eyebrow"><span class="eyebrow-dot"></span>Lista a tema</p>
+        <h1 th:text="${idPlaylist == null} ? 'Nuova lista' : 'Rinomina lista'">Nuova lista</h1>
+        <p class="lead-text">Dai un titolo alla lista, poi aggiungi i brani dalla loro pagina.</p>
+        <form th:action="${idPlaylist == null} ? @{/playlist/nuova} : @{/playlist/{id}/rinomina(id=${idPlaylist})}"
+              th:object="${playlistForm}" method="post" novalidate>
+            <label class="form-label" for="titolo">Titolo</label>
+            <input class="form-control" id="titolo" th:field="*{titolo}" maxlength="100" placeholder="Es. Chill Vibes"
+                   th:classappend="${#fields.hasErrors('titolo')} ? 'is-invalid'">
+            <div class="invalid-feedback" th:errors="*{titolo}">Errore</div>
+            <button class="button button-primary w-100 mt-3" type="submit">Salva</button>
+        </form>
+        <p class="form-footer"><a th:href="@{/profilo} + '#liste'">Annulla</a></p>
+    </div>
+</section>
+</body>
+</html>

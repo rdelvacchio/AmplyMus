@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section})}">
+<head>
+    <title th:text="|${playlist.titolo} · AmplyMus|">Lista · AmplyMus</title>
+</head>
+<body>
+<section th:with="mia=${usernameCorrente != null and usernameCorrente == playlist.autoreUsername}">
+    <div class="page-header d-flex flex-wrap align-items-end gap-3">
+        <div class="flex-grow-1">
+            <p class="eyebrow"><span class="eyebrow-dot"></span>Lista a tema</p>
+            <h1 th:text="${playlist.titolo}">Titolo</h1>
+            <p>di <a class="text-link" th:href="@{/profilo/{u}(u=${playlist.autoreUsername})}" th:text="${playlist.autoreUsername}">utente</a>
+                · <th:block th:text="|${#lists.size(playlist.brani)} brani|">0 brani</th:block></p>
+        </div>
+        <div class="d-flex gap-2" th:if="${mia}">
+            <a class="button button-secondary" th:href="@{/playlist/{id}/rinomina(id=${playlist.id})}"><i class="bi bi-pencil"></i> Rinomina</a>
+            <form method="post" th:action="@{/playlist/{id}/elimina(id=${playlist.id})}">
+                <button class="button button-danger" type="submit"><i class="bi bi-trash"></i> Elimina lista</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="panel">
+        <th:block th:if="${#lists.isEmpty(playlist.brani)}">
+            <div th:replace="~{fragments/componenti :: vuoto('bi-music-note', 'Lista vuota', 'Aggiungi brani dalla loro pagina.')}"></div>
+        </th:block>
+        <ul class="list-rows">
+            <li th:each="b, stato : ${playlist.brani}">
+                <span class="muted" th:text="${stato.count}">1</span>
+                <img class="thumb" th:src="${b.immagineUrl}" alt="">
+                <div class="grow">
+                    <a class="link-plain" th:href="@{${b.percorso()}}"><strong th:text="${b.titolo}">Brano</strong></a>
+                    <small th:text="${b.nomeArtista}">Artista</small>
+                </div>
+                <form th:if="${mia}" method="post" th:action="@{/playlist/{id}/rimuovi/{b}(id=${playlist.id},b=${b.idApi})}">
+                    <button class="button button-ghost button-small" type="submit" title="Rimuovi dalla lista"><i class="bi bi-x-lg"></i></button>
+                </form>
+            </li>
+        </ul>
+    </div>
+</section>
+</body>
+</html>

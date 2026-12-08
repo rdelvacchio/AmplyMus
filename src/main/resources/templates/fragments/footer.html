@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- FOOTER comune a tutte le pagine (incluso da layout/base.html) -->
+<footer th:fragment="footer" class="site-footer">
+    <div class="container page-container footer-inner">
+        <a class="brand footer-brand" th:href="@{/}">
+            <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            <span>Amply<span class="brand-accent">Mus</span></span>
+        </a>
+        <p>Ascolta, recensisci, scopri insieme.</p>
+        <span class="footer-note" th:text="|© ${#temporals.year(#temporals.createNow())} AmplyMus|">© AmplyMus</span>
+    </div>
+</footer>
+</body>
+</html>

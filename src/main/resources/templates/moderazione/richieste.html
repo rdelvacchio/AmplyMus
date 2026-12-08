@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section})}">
+<head>
+    <title>Richieste di verifica · Area riservata · AmplyMus</title>
+</head>
+<body>
+<section>
+    <div class="admin-layout">
+        <nav th:replace="~{moderazione/menu :: menu(${numeroSegnalazioni}, ${#lists.size(richieste)})}"></nav>
+
+        <div>
+            <div class="page-header">
+                <h1>Richieste di verifica</h1>
+                <p>Richieste in attesa. Approvando, l'utente ottiene badge, statistiche, liste e preferiti.</p>
+            </div>
+
+            <div class="panel">
+                <th:block th:if="${#lists.isEmpty(richieste)}">
+                    <div th:replace="~{fragments/componenti :: vuoto('bi-inbox', 'Nessuna richiesta', 'Non ci sono richieste in attesa.')}"></div>
+                </th:block>
+
+                <article class="report" th:each="r : ${richieste}">
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <span th:replace="~{fragments/componenti :: avatar(${r.username})}"></span>
+                        <a class="link-plain fw-bold" th:href="@{/profilo/{u}(u=${r.username})}" th:text="${r.username}">utente</a>
+                        <span class="report-meta ms-auto" th:text="${#temporals.format(r.data, 'd MMM yyyy, HH:mm')}">data</span>
+                    </div>
+                    <blockquote th:text="${r.motivazione}">Motivazione</blockquote>
+                    <div class="report-actions">
+                        <form method="post" th:action="@{/admin/richieste/{id}/approva(id=${r.id})}">
+                            <button class="button button-primary button-small" type="submit"><i class="bi bi-check-lg"></i> Approva</button>
+                        </form>
+                        <form method="post" th:action="@{/admin/richieste/{id}/rifiuta(id=${r.id})}">
+                            <button class="button button-danger button-small" type="submit"><i class="bi bi-x-lg"></i> Rifiuta</button>
+                        </form>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

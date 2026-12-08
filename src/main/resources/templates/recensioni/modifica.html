@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section})}">
+<head>
+    <title>Modifica recensione · AmplyMus</title>
+</head>
+<body>
+<section>
+    <div class="form-card form-card-wide">
+        <p class="eyebrow"><span class="eyebrow-dot"></span>Modifica recensione</p>
+        <h1 th:text="${recensione.contenuto.titolo}">Titolo contenuto</h1>
+        <p class="lead-text" th:text="${recensione.contenuto.nomeArtista}">Artista</p>
+        <form th:replace="~{fragments/componenti :: formRecensione(@{/recensione/{id}/modifica(id=${recensione.id})}, 'Salva modifiche')}"></form>
+        <p class="form-footer"><a th:href="@{/recensione/{id}(id=${recensione.id})}">Annulla</a></p>
+    </div>
+</section>
+</body>
+</html>

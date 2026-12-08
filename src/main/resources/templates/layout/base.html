@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org" th:fragment="layout(titolo, contenuto)">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:replace="${titolo}">AmplyMus</title>
+
+    <!-- Bootstrap 5 + icone (CDN). Prima Bootstrap, poi stile.css che lo personalizza -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" th:href="@{/css/stile.css}">
+</head>
+<body>
+<a class="skip-link" href="#contenuto">Vai al contenuto</a>
+
+<!-- Header e footer sono in file separati: si modificano in un posto solo -->
+<header th:replace="~{fragments/header :: header}"></header>
+
+<main id="contenuto" class="container page-container">
+    <!-- Messaggio "flash" (es. dopo un redirect): compare in qualsiasi pagina -->
+    <div class="flash" role="status" th:if="${messaggio}">
+        <i class="bi bi-info-circle"></i><span th:text="${messaggio}">Messaggio</span>
+    </div>
+
+    <th:block th:replace="${contenuto}"/>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+
+<!-- bootstrap.bundle include Popper: serve per dropdown e modali (es. conferma eliminazione) -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

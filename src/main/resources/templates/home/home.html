@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section})}">
+<head>
+    <title>AmplyMus · La musica parla di te</title>
+</head>
+<body>
+<section>
+    <!-- HERO -->
+    <div class="hero">
+        <div class="hero-copy">
+            <p class="eyebrow"><span class="eyebrow-dot"></span>La community che ascolta</p>
+            <h1>La musica <span>parla</span> di te.</h1>
+            <p class="hero-description">Recensioni reali di brani, album e artisti. Segui chi ha i tuoi gusti e scopri nuova musica ogni giorno.</p>
+            <div class="hero-actions">
+                <a th:if="${usernameCorrente == null}" class="button button-primary" th:href="@{/registrazione}">
+                    <i class="bi bi-person-plus"></i> Unisciti ad AmplyMus</a>
+                <a th:if="${usernameCorrente != null and !adminCorrente}" class="button button-primary" th:href="@{/ricerca}">
+                    <i class="bi bi-pencil-square"></i> Scrivi una recensione</a>
+                <a th:if="${adminCorrente}" class="button button-primary" th:href="@{/admin}">
+                    <i class="bi bi-shield-lock"></i> Area riservata</a>
+                <a class="button button-secondary" href="#scopri"><i class="bi bi-compass"></i> Esplora le recensioni</a>
+            </div>
+            <p class="hero-note"><i class="bi bi-check-circle-fill"></i> Milioni di brani, album e artisti da recensire.</p>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+            <span class="art-orbit orbit-one"></span>
+            <span class="art-orbit orbit-two"></span>
+            <div class="art-disc">
+                <div class="disc-center"><i class="bi bi-music-note-beamed"></i><span class="disc-groove"></span></div>
+            </div>
+            <span class="floating-note note-one"><i class="bi bi-headphones"></i></span>
+            <span class="floating-note note-two"><i class="bi bi-heart-fill"></i></span>
+            <div class="art-caption"><span>ASCOLTA</span>·<span>RECENSISCI</span>·<span>SCOPRI</span></div>
+        </div>
+    </div>
+
+    <!-- SEGUITI -->
+    <div class="feed-section">
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow section-eyebrow"><span class="eyebrow-dot"></span>Dalla tua rete</p>
+                <h2>Seguiti</h2>
+                <p class="section-description">Le ultime recensioni delle persone che segui.</p>
+            </div>
+            <a th:if="${usernameCorrente != null}" class="text-link" th:href="@{/profilo}">Il tuo profilo <i class="bi bi-arrow-right"></i></a>
+        </div>
+
+        <!-- Ospite -->
+        <div th:if="${usernameCorrente == null}" class="empty-following">
+            <span class="empty-icon"><i class="bi bi-people"></i></span>
+            <div>
+                <h3>Accedi per vedere chi segui</h3>
+                <p>Con un account puoi seguire altri utenti e leggere qui le loro recensioni.</p>
+            </div>
+            <a class="button button-primary" th:href="@{/login}">Accedi</a>
+        </div>
+
+        <!-- Con login ma non segue nessuno -->
+        <div th:if="${usernameCorrente != null and #lists.isEmpty(seguiti)}" class="empty-following">
+            <span class="empty-icon"><i class="bi bi-person-plus"></i></span>
+            <div>
+                <h3>Non segui ancora nessuno</h3>
+                <p>Cerca un utente e premi "Segui": le sue recensioni appariranno qui.</p>
+            </div>
+            <a class="button button-secondary" th:href="@{/ricerca}">Cerca utenti</a>
+        </div>
+
+        <div class="review-grid" th:if="${usernameCorrente != null and !#lists.isEmpty(seguiti)}">
+            <th:block th:each="r : ${seguiti}"><article th:replace="~{fragments/componenti :: cardRecensione(${r})}"></article></th:block>
+        </div>
+    </div>
+
+    <!-- SCOPRI: visibile anche all'ospite -->
+    <div class="feed-section" id="scopri">
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow section-eyebrow"><span class="eyebrow-dot"></span>Da tutta la community</p>
+                <h2>Scopri <span>qualcosa di nuovo</span></h2>
+                <p class="section-description">Recensioni scelte a caso tra quelle di tutti gli utenti.</p>
+            </div>
+            <a class="text-link" th:href="@{/}"><i class="bi bi-shuffle"></i> Mostrane altre</a>
+        </div>
+
+        <div th:replace="${#lists.isEmpty(scopri)} ? ~{fragments/componenti :: vuoto('bi-music-note-beamed', 'Ancora nessuna recensione', 'Scrivi la prima!')} : ~{}"></div>
+
+        <div class="review-grid">
+            <th:block th:each="r : ${scopri}"><article th:replace="~{fragments/componenti :: cardRecensione(${r})}"></article></th:block>
+        </div>
+    </div>
+
+    <!-- Invito finale -->
+    <div class="community-cta" th:if="${usernameCorrente == null or !verificatoCorrente}">
+        <span class="cta-icon"><i class="bi bi-patch-check"></i></span>
+        <div>
+            <h2>Diventa un utente verificato</h2>
+            <p>Badge sul profilo, statistiche, liste a tema e una sezione Preferiti tutta tua.</p>
+        </div>
+        <a class="button button-primary" th:href="${usernameCorrente == null} ? @{/registrazione} : @{/verifica}">
+            <th:block th:text="${usernameCorrente == null} ? 'Registrati' : 'Richiedi la verifica'">Registrati</th:block>
+        </a>
+    </div>
+</section>
+</body>
+</html>

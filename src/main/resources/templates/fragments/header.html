@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--
+  HEADER comune a tutte le pagine (incluso da layout/base.html).
+  Legge dal model:
+  - usernameCorrente (null = ospite), verificatoCorrente, adminCorrente  -> da UtenteCorrenteAdvice
+  - paginaAttiva ("home", "esplora", "profilo", "admin")                  -> dal controller
+-->
+<header th:fragment="header" class="site-header">
+    <nav class="navbar container page-container" aria-label="Navigazione principale">
+        <a class="brand" th:href="@{/}">
+            <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            <span>Amply<span class="brand-accent">Mus</span></span>
+        </a>
+
+        <div class="main-nav">
+            <a class="nav-link" th:classappend="${paginaAttiva == 'home'} ? 'active'" th:href="@{/}">Home</a>
+            <a class="nav-link" th:classappend="${paginaAttiva == 'esplora'} ? 'active'" th:href="@{/ricerca}">Esplora</a>
+            <a class="nav-link" th:if="${usernameCorrente != null}"
+               th:classappend="${paginaAttiva == 'profilo'} ? 'active'" th:href="@{/profilo}">Il mio profilo</a>
+            <a class="nav-link" th:if="${adminCorrente}"
+               th:classappend="${paginaAttiva == 'admin'} ? 'active'" th:href="@{/admin}">Moderazione</a>
+        </div>
+
+        <div class="header-actions">
+            <!-- Ricerca: GET /ricerca?q=... -->
+            <form class="search-control" th:action="@{/ricerca}" method="get" role="search">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <input type="search" name="q" th:value="${q}" placeholder="Cerca artisti, album, brani, utenti..." aria-label="Cerca">
+            </form>
+
+            <!-- Ospite -->
+            <a th:if="${usernameCorrente == null}" class="button button-primary header-login" th:href="@{/login}">
+                <i class="bi bi-person"></i> Accedi
+            </a>
+
+            <!-- Utente con login: saluto + menu a tendina (Bootstrap dropdown) -->
+            <div class="dropdown" th:if="${usernameCorrente != null}">
+                <button class="button button-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <span class="user-greeting"><i class="bi bi-person-circle"></i><span th:text="${usernameCorrente}">utente</span></span>
+                    <i class="bi bi-patch-check-fill verified" th:if="${verificatoCorrente}" title="Verificato"></i>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><a class="dropdown-item" th:href="@{/profilo}"><i class="bi bi-person me-2"></i>Profilo</a></li>
+                    <li><a class="dropdown-item" th:href="@{/account/modifica}"><i class="bi bi-gear me-2"></i>Modifica profilo</a></li>
+                    <li th:if="${!verificatoCorrente and !adminCorrente}"><a class="dropdown-item" th:href="@{/verifica}"><i class="bi bi-patch-check me-2"></i>Richiedi verifica</a></li>
+                    <li th:if="${verificatoCorrente}"><a class="dropdown-item" th:href="@{/playlist/nuova}"><i class="bi bi-music-note-list me-2"></i>Nuova lista</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li>
+                        <!-- Il logout e' un POST: th:action aggiunge da solo il token CSRF -->
+                        <form th:action="@{/logout}" method="post">
+                            <button class="dropdown-item" type="submit"><i class="bi bi-box-arrow-right me-2"></i>Esci</button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+</header>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section})}">
+<head>
+    <title>Richiedi verifica · AmplyMus</title>
+</head>
+<body>
+<section>
+    <div class="form-card form-card-wide">
+        <p class="eyebrow"><span class="eyebrow-dot"></span>Profilo verificato</p>
+        <h1>Richiedi la verifica</h1>
+        <p class="lead-text">Un amministratore valuterà la tua richiesta. Se viene approvata ottieni:</p>
+        <ul class="list-rows mb-4">
+            <li><span class="icon-box"><i class="bi bi-patch-check"></i></span><div class="grow"><strong>Badge sul profilo</strong><small>Accanto al tuo nome in ogni recensione.</small></div></li>
+            <li><span class="icon-box"><i class="bi bi-bar-chart"></i></span><div class="grow"><strong>Statistiche</strong><small>Recensioni, like e commenti ricevuti.</small></div></li>
+            <li><span class="icon-box"><i class="bi bi-music-note-list"></i></span><div class="grow"><strong>Liste a tema e Preferiti</strong><small>Visibili a tutti gli utenti.</small></div></li>
+        </ul>
+
+        <!-- Richiesta gia' inviata: ne e' ammessa una sola alla volta -->
+        <div class="flash" th:if="${adminCorrente}"><i class="bi bi-shield-lock"></i> Gli amministratori non possono richiedere la verifica.</div>
+        <div class="flash" th:if="${giaVerificato and !adminCorrente}"><i class="bi bi-patch-check-fill"></i> Il tuo profilo è già verificato.</div>
+        <div class="flash" th:if="${richiestaInAttesa}"><i class="bi bi-hourglass-split"></i> Hai già una richiesta in attesa di valutazione.</div>
+
+        <form th:unless="${richiestaInAttesa or giaVerificato or adminCorrente}" th:action="@{/verifica}" th:object="${richiestaVerificaForm}" method="post" novalidate>
+            <label class="form-label" for="motivazione">Perché vuoi essere verificato?</label>
+            <textarea class="form-control" id="motivazione" rows="5" th:field="*{motivazione}" maxlength="1000"
+                      th:classappend="${#fields.hasErrors('motivazione')} ? 'is-invalid'"
+                      placeholder="Es. scrivo recensioni da anni, curo un blog musicale..."></textarea>
+            <div class="invalid-feedback" th:errors="*{motivazione}">Errore</div>
+            <button class="button button-primary mt-3" type="submit"><i class="bi bi-send"></i> Invia richiesta</button>
+        </form>
+    </div>
+</section>
+</body>
+</html>

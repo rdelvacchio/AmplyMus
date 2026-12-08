@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section})}">
+<head>
+    <title>Accesso negato · AmplyMus</title>
+</head>
+<body>
+<!-- Spring Boot usa da solo templates/error/403.html quando la risposta ha stato 403 -->
+<section>
+    <div class="error-page">
+        <div class="error-code">403</div>
+        <h1>Accesso negato</h1>
+        <p th:text="${dettaglio != null} ? ${dettaglio} : 'Non hai i permessi per vedere questa pagina.'">Non hai i permessi per vedere questa pagina.</p>
+        <a class="button button-primary mt-2" th:href="@{/}">Torna alla home</a>
+    </div>
+</section>
+</body>
+</html>

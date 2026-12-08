@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Pezzi di interfaccia riusati in piu' pagine. Si includono con
+     th:replace="~{fragments/componenti :: nome(parametri)}"
+     Le classi sono tutte in static/css/stile.css. -->
+
+<!-- Avatar: iniziali dell'username, colore fisso per ogni username (rose / blue / violet) -->
+<span th:fragment="avatar(username)"
+      th:class="|avatar avatar-${ {'rose','blue','violet'}[(username.hashCode() % 3 + 3) % 3] }|"
+      th:text="${#strings.toUpperCase(#strings.substring(username, 0, 2))}" aria-hidden="true">LM</span>
+
+<!-- Stelle della valutazione (1-5) -->
+<span th:fragment="stelle(valutazione)" class="stars" th:attr="aria-label=|${valutazione} stelle su 5|">
+    <i th:each="i : ${#numbers.sequence(1, 5)}" th:class="${i <= valutazione} ? 'bi bi-star-fill' : 'bi bi-star'"></i>
+</span>
+
+<!-- Etichetta Artista / Album / Brano -->
+<span th:fragment="tipo(tipo)" class="content-type"
+      th:text="${tipo.name() == 'ARTISTA'} ? 'Artista' : (${tipo.name() == 'ALBUM'} ? 'Album' : 'Brano')">Album</span>
+
+<!-- Autore: avatar + nome (con badge verificato) + data -->
+<a th:fragment="autore(username, verificato, data)" class="review-author link-plain" th:href="@{/profilo/{u}(u=${username})}">
+    <span th:replace="~{fragments/componenti :: avatar(${username})}"></span>
+    <span>
+        <strong><span th:text="${username}">utente</span>
+            <i class="bi bi-patch-check-fill verified" th:if="${verificato}" title="Utente verificato"></i></strong>
+        <small th:if="${data != null}" th:text="${#temporals.format(data, 'd MMM yyyy')}">1 gen 2026</small>
+    </span>
+    <i class="bi bi-arrow-up-right author-arrow" aria-hidden="true"></i>
+</a>
+
+<!-- Card recensione con copertina (Home, profilo) -->
+<article th:fragment="cardRecensione(r)" class="review-card">
+    <a class="review-cover cover-lilac" th:href="@{${r.contenuto.percorso()}}">
+        <img th:if="${r.contenuto.immagineUrl != null}" th:src="${r.contenuto.immagineUrl}"
+             th:alt="|Copertina di ${r.contenuto.titolo}|" loading="lazy">
+        <span th:if="${r.contenuto.immagineUrl == null}" class="cover-title" th:text="${r.contenuto.titolo}">Titolo</span>
+    </a>
+    <div class="review-content">
+        <div class="review-meta">
+            <span th:replace="~{fragments/componenti :: tipo(${r.contenuto.tipo})}"></span>
+            <span class="rating"><i class="bi bi-star-fill"></i> <th:block th:text="${r.valutazione}">5</th:block><span>/5</span></span>
+        </div>
+        <p class="review-subject">
+            <a th:href="@{${r.contenuto.percorso()}}" th:text="${r.contenuto.titolo}">Titolo</a>
+            <th:block th:if="${r.contenuto.nomeArtista != null}" th:text="| · ${r.contenuto.nomeArtista}|"> · Artista</th:block>
+        </p>
+        <h3><a class="link-plain" th:href="@{/recensione/{id}(id=${r.id})}" th:text="${r.titolo}">Titolo recensione</a></h3>
+        <p class="review-text" th:text="${r.testo}">Testo</p>
+        <a th:replace="~{fragments/componenti :: autore(${r.autoreUsername}, ${r.autoreVerificato}, ${r.data})}"></a>
+        <div class="review-footer">
+            <span><i class="bi bi-heart"></i> <th:block th:text="${r.numeroLike}">0</th:block> like</span>
+            <span><i class="bi bi-chat"></i> <th:block th:text="${r.numeroCommenti}">0</th:block> commenti</span>
+            <a class="text-link ms-auto" th:href="@{/recensione/{id}(id=${r.id})}">Leggi <i class="bi bi-arrow-right"></i></a>
+        </div>
+    </div>
+</article>
+
+<!-- Recensione estesa senza copertina (pagina del contenuto) con like / commenti / segnala -->
+<article th:fragment="recensioneEstesa(r)" class="review-item">
+    <span th:replace="~{fragments/componenti :: avatar(${r.autoreUsername})}"></span>
+    <div class="review-item-body">
+        <div class="review-item-head">
+            <a class="link-plain fw-bold" th:href="@{/profilo/{u}(u=${r.autoreUsername})}">
+                <span th:text="${r.autoreUsername}">utente</span>
+                <i class="bi bi-patch-check-fill verified" th:if="${r.autoreVerificato}"></i>
+            </a>
+            <h3><a class="link-plain" th:href="@{/recensione/{id}(id=${r.id})}" th:text="${r.titolo}">Titolo</a></h3>
+            <span th:replace="~{fragments/componenti :: stelle(${r.valutazione})}"></span>
+            <span class="date" th:text="${#temporals.format(r.data, 'd MMM yyyy')}">data</span>
+        </div>
+        <p th:text="${r.testo}">Testo</p>
+        <div th:replace="~{fragments/componenti :: azioniRecensione(${r})}"></div>
+    </div>
+</article>
+
+<!-- Azioni su una recensione: like, commenti, segnala -->
+<div th:fragment="azioniRecensione(r)" class="review-actions">
+    <form th:if="${usernameCorrente != null}" method="post"
+          th:action="${r.likeDaUtenteCorrente} ? @{/recensione/{id}/unlike(id=${r.id})} : @{/recensione/{id}/like(id=${r.id})}">
+        <button class="button button-ghost button-small" type="submit">
+            <i th:class="${r.likeDaUtenteCorrente} ? 'bi bi-heart-fill' : 'bi bi-heart'"></i>
+            Mi piace (<th:block th:text="${r.numeroLike}">0</th:block>)
+        </button>
+    </form>
+    <span th:if="${usernameCorrente == null}" class="button button-ghost button-small">
+        <i class="bi bi-heart"></i> <th:block th:text="${r.numeroLike}">0</th:block>
+    </span>
+    <a class="button button-ghost button-small" th:href="@{/recensione/{id}(id=${r.id})} + '#commenti'">
+        <i class="bi bi-chat"></i> Commenti (<th:block th:text="${r.numeroCommenti}">0</th:block>)
+    </a>
+    <a th:if="${usernameCorrente != null and usernameCorrente != r.autoreUsername}" class="button button-ghost button-small ms-auto"
+       th:href="@{/recensione/{id}(id=${r.id})} + '#segnala'"><i class="bi bi-flag"></i> Segnala</a>
+</div>
+
+<!-- Form scrivi / modifica recensione. Usa ${recensioneForm} dal model. -->
+<form th:fragment="formRecensione(azione, testoBottone)" th:action="${azione}" th:object="${recensioneForm}" method="post" novalidate>
+    <div class="mb-3">
+        <label class="form-label" for="titolo">Titolo</label>
+        <input class="form-control" id="titolo" th:field="*{titolo}" maxlength="100"
+               th:classappend="${#fields.hasErrors('titolo')} ? 'is-invalid'" placeholder="Es. Un album straordinario">
+        <div class="invalid-feedback" th:errors="*{titolo}">Errore</div>
+    </div>
+    <div class="mb-3">
+        <span class="form-label d-block">Valutazione da 1 a 5</span>
+        <!-- Stelle cliccabili: radio in ordine 5..1, vedi .star-picker in stile.css -->
+        <div class="star-picker">
+            <th:block th:each="i : ${#numbers.sequence(5, 1, -1)}">
+                <input type="radio" th:id="|stella${i}|" th:field="*{valutazione}" th:value="${i}">
+                <label th:for="|stella${i}|" th:title="|${i} su 5|"><i class="bi bi-star-fill"></i></label>
+            </th:block>
+        </div>
+        <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('valutazione')}">Scegli da 1 a 5 stelle</div>
+    </div>
+    <div class="mb-3">
+        <label class="form-label" for="testo">Testo</label>
+        <textarea class="form-control" id="testo" rows="5" th:field="*{testo}" maxlength="2000"
+                  th:classappend="${#fields.hasErrors('testo')} ? 'is-invalid'" placeholder="Condividi la tua opinione..."></textarea>
+        <div class="invalid-feedback" th:errors="*{testo}">Errore</div>
+    </div>
+    <button class="button button-primary w-100" type="submit" th:text="${testoBottone}">Pubblica recensione</button>
+</form>
+
+<!-- Messaggio "vuoto" generico -->
+<div th:fragment="vuoto(icona, titolo, testo)" class="empty-following">
+    <span class="empty-icon"><i th:class="|bi ${icona}|"></i></span>
+    <div>
+        <h3 th:text="${titolo}">Titolo</h3>
+        <p th:text="${testo}">Testo</p>
+    </div>
+</div>
+</body>
+</html>

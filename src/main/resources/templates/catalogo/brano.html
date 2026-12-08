@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section})}">
+<head>
+    <title th:text="|${brano.titolo} · ${brano.nomeArtista} · AmplyMus|">Brano · AmplyMus</title>
+</head>
+<body>
+<section>
+    <div class="content-hero">
+        <img class="content-cover" th:src="${brano.copertinaUrl}" th:alt="|Copertina di ${brano.titoloAlbum}|">
+        <div>
+            <span class="content-type">Brano</span>
+            <h1 th:text="${brano.titolo}">Titolo</h1>
+            <a class="content-artist" th:href="@{/artista/{id}(id=${brano.idApiArtista})}" th:text="${brano.nomeArtista}">Artista</a>
+            <div class="content-meta">
+                <a th:href="@{/album/{id}(id=${brano.idApiAlbum})}"><i class="bi bi-disc"></i><th:block th:text="${brano.titoloAlbum}">Album</th:block></a>
+                <span><i class="bi bi-clock"></i><th:block th:text="|${brano.durataSecondi / 60}:${#numbers.formatInteger(brano.durataSecondi % 60, 2)}|">3:17</th:block></span>
+                <span th:if="${!#lists.isEmpty(brano.generi)}"><i class="bi bi-tag"></i><th:block th:text="${#strings.listJoin(brano.generi, ', ')}">Pop</th:block></span>
+            </div>
+            <div class="d-flex flex-wrap gap-2 mt-3">
+                <!-- Anteprima -->
+                <audio id="player" preload="none"></audio>
+                <button type="button" class="button button-primary button-small btn-play-grande" th:attr="data-anteprima=${brano.anteprimaUrl}"
+                        th:disabled="${brano.anteprimaUrl == null}"
+                        th:title="${brano.anteprimaUrl == null} ? 'Anteprima non disponibile' : 'Ascolta 30 secondi'">
+                    <i class="bi bi-play-fill"></i> Ascolta l'anteprima
+                </button>
+                <!-- Solo utenti verificati -->
+                <form th:if="${verificatoCorrente}" method="post"
+                      th:action="${preferito} ? @{/preferiti/brano/{id}/rimuovi(id=${brano.idApi})} : @{/preferiti/brano/{id}(id=${brano.idApi})}">
+                    <button class="button button-secondary button-small" type="submit">
+                        <i th:class="${preferito} ? 'bi bi-heart-fill' : 'bi bi-heart'"></i>
+                        <th:block th:text="${preferito} ? 'Nei preferiti' : 'Preferiti'">Preferiti</th:block>
+                    </button>
+                </form>
+                <!-- Aggiungi a una delle proprie liste (menu a tendina) -->
+                <div th:if="${verificatoCorrente}" class="dropdown">
+                    <button class="button button-secondary button-small dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="bi bi-plus-lg"></i> Aggiungi a una lista</button>
+                    <ul class="dropdown-menu">
+                        <li th:each="p : ${miePlaylist}">
+                            <form method="post" th:action="@{/playlist/{id}/aggiungi/{b}(id=${p.id},b=${brano.idApi})}">
+                                <button class="dropdown-item" type="submit" th:text="${p.titolo}">Playlist</button>
+                            </form>
+                        </li>
+                        <li th:if="${#lists.isEmpty(miePlaylist)}"><span class="dropdown-item-text muted small">Non hai ancora liste</span></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" th:href="@{/playlist/nuova}"><i class="bi bi-plus-lg"></i> Nuova lista</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div th:replace="~{fragments/contenuto :: valutazione}"></div>
+    </div>
+
+    <div class="row g-4 mt-1">
+        <div class="col-lg-8">
+            <div th:replace="~{fragments/contenuto :: recensioni}"></div>
+        </div>
+        <div class="col-lg-4">
+            <div th:replace="~{fragments/contenuto :: scrivi}"></div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

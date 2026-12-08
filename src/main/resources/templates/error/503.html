@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section})}">
+<head>
+    <title>Servizio non disponibile · AmplyMus</title>
+</head>
+<body>
+<!-- Spring Boot usa da solo templates/error/503.html quando la risposta ha stato 503 -->
+<section>
+    <div class="error-page">
+        <div class="error-code">503</div>
+        <h1>Servizio non disponibile</h1>
+        <p th:text="${dettaglio != null} ? ${dettaglio} : 'Il catalogo musicale non risponde. Riprova tra poco.'">Il catalogo musicale non risponde. Riprova tra poco.</p>
+        <a class="button button-primary mt-2" th:href="@{/}">Torna alla home</a>
+    </div>
+</section>
+</body>
+</html>

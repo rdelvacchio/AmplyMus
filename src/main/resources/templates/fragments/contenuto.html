@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Pezzi comuni alle schede artista / album / brano.
+     Leggono dal model: tipo ("album"...), idApi, recensioni, media, ordina, recensioneForm. -->
+
+<!-- Riquadro "Valutazione complessiva" -->
+<div th:fragment="valutazione" class="rating-summary">
+    <small>Valutazione complessiva</small>
+    <th:block th:if="${!#lists.isEmpty(recensioni)}">
+        <div class="rating-value"><th:block th:text="${#numbers.formatDecimal(media, 1, 1)}">4.7</th:block><span>/5</span></div>
+        <div class="stars">
+            <i th:each="i : ${#numbers.sequence(1, 5)}"
+               th:class="${i <= media + 0.25} ? 'bi bi-star-fill' : (${i - 0.75 <= media} ? 'bi bi-star-half' : 'bi bi-star')"></i>
+        </div>
+        <p class="muted small mb-0 mt-1" th:text="${#lists.size(recensioni) == 1} ? 'Basata su 1 recensione' : |Basata su ${#lists.size(recensioni)} recensioni|">Basata su N recensioni</p>
+    </th:block>
+    <p class="muted mb-0 mt-2" th:if="${#lists.isEmpty(recensioni)}">Ancora nessun voto.<br>Sii il primo!</p>
+</div>
+
+<!-- Pannello "Recensioni della community" -->
+<div th:fragment="recensioni" class="panel">
+    <h2 class="panel-title"><i class="bi bi-people"></i> Recensioni della community
+        <form class="ms-auto" method="get">
+            <select class="form-select form-select-sm" name="ordina" data-invia-al-cambio aria-label="Ordina recensioni">
+                <option value="recenti" th:selected="${ordina == 'recenti'}">Più recenti</option>
+                <option value="apprezzate" th:selected="${ordina == 'apprezzate'}">Più apprezzate</option>
+            </select>
+        </form>
+    </h2>
+    <p class="muted mb-0" th:if="${#lists.isEmpty(recensioni)}">Nessuna recensione: scrivi la prima!</p>
+    <th:block th:each="r : ${recensioni}">
+        <article th:replace="~{fragments/componenti :: recensioneEstesa(${r})}"></article>
+    </th:block>
+</div>
+
+<!-- Pannello "Scrivi la tua recensione" -->
+<div th:fragment="scrivi" class="panel" id="scrivi">
+    <h2 class="panel-title"><i class="bi bi-feather"></i> Scrivi la tua recensione</h2>
+    <p class="muted small">Ogni utente può pubblicare una sola recensione per elemento, e può modificarla o eliminarla.</p>
+    <div th:if="${usernameCorrente == null}" class="text-center py-2">
+        <a class="button button-primary" th:href="@{/login}">Accedi per recensire</a>
+    </div>
+    <p th:if="${adminCorrente}" class="muted mb-0">Gli amministratori moderano i contenuti e non scrivono recensioni.</p>
+    <div th:if="${usernameCorrente != null and !adminCorrente and miaRecensione != null}" class="text-center py-2">
+        <p class="muted small">Hai gia' recensito questo contenuto.</p>
+        <a class="button button-secondary" th:href="@{/recensione/{id}(id=${miaRecensione})}">Vedi la tua recensione</a>
+    </div>
+    <th:block th:if="${usernameCorrente != null and !adminCorrente and miaRecensione == null}">
+        <form th:replace="~{fragments/componenti :: formRecensione(@{/{t}/{id}/recensione(t=${tipo},id=${idApi})}, 'Pubblica recensione')}"></form>
+    </th:block>
+</div>
+</body>
+</html>

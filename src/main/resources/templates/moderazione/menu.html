@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Menu laterale dell'area riservata. "sezione" arriva dal controller. -->
+<nav th:fragment="menu(numeroSegnalazioni, numeroRichieste)" class="admin-menu" aria-label="Area riservata">
+    <span class="admin-tag mb-2"><i class="bi bi-shield-lock"></i> Moderazione</span>
+    <a class="nav-link" th:classappend="${sezione == 'segnalazioni'} ? 'active'" th:href="@{/admin}">
+        <span><i class="bi bi-flag me-2"></i>Segnalazioni</span>
+        <span class="count-badge" th:text="${numeroSegnalazioni}">0</span>
+    </a>
+    <a class="nav-link" th:classappend="${sezione == 'richieste'} ? 'active'" th:href="@{/admin/richieste}">
+        <span><i class="bi bi-patch-check me-2"></i>Richieste verifica</span>
+        <span class="count-badge" th:text="${numeroRichieste}">0</span>
+    </a>
+    <form th:action="@{/admin/logout}" method="post">
+        <button class="button button-ghost button-small w-100 mt-2" type="submit"><i class="bi bi-box-arrow-right"></i> Esci dall'area</button>
+    </form>
+</nav>
+</body>
+</html>

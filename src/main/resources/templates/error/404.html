@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section})}">
+<head>
+    <title>Pagina non trovata · AmplyMus</title>
+</head>
+<body>
+<!-- Spring Boot usa da solo templates/error/404.html quando la risposta ha stato 404 -->
+<section>
+    <div class="error-page">
+        <div class="error-code">404</div>
+        <h1>Pagina non trovata</h1>
+        <p th:text="${dettaglio != null} ? ${dettaglio} : 'Il contenuto che cerchi non esiste o è stato rimosso.'">Il contenuto che cerchi non esiste o è stato rimosso.</p>
+        <a class="button button-primary mt-2" th:href="@{/}">Torna alla home</a>
+    </div>
+</section>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section})}">
+<head>
+    <title>Esplora · AmplyMus</title>
+</head>
+<body>
+<section>
+    <div class="page-header">
+        <p class="eyebrow"><span class="eyebrow-dot"></span>Ricerca</p>
+        <h1 th:if="${!#strings.isEmpty(q)}">Risultati per "<span th:text="${q}">testo</span>"</h1>
+        <h1 th:if="${#strings.isEmpty(q)}">Cerca nella <span>musica</span></h1>
+        <p>Titolo di un brano o di un album, nome di un artista o di un utente.</p>
+    </div>
+
+    <!-- Barra di ricerca grande (stessa GET della barra nell'header) -->
+    <form class="search-control mb-4" th:action="@{/ricerca}" method="get" role="search">
+        <i class="bi bi-search"></i>
+        <input type="search" name="q" th:value="${q}" placeholder="Es. Rumours, Daft Punk o un nome utente" aria-label="Cerca" autofocus>
+    </form>
+
+    <div th:if="${#strings.isEmpty(q)}" class="chip-list">
+        <span class="muted me-1">Prova con:</span>
+        <a class="chip" th:href="@{/ricerca(q='rumours')}">Rumours</a>
+        <a class="chip" th:href="@{/ricerca(q='daft')}">Daft Punk</a>
+        <a class="chip" th:href="@{/ricerca(q='weeknd')}">The Weeknd</a>
+        <a class="chip" th:href="@{/ricerca(q='luca')}">luca</a>
+    </div>
+
+    <th:block th:if="${risultati != null}">
+        <th:block th:if="${risultati.vuoto() and #lists.isEmpty(utenti)}">
+            <div th:replace="~{fragments/componenti :: vuoto('bi-emoji-frown', 'Nessun risultato', 'Prova con un altro titolo o nome.')}"></div>
+        </th:block>
+
+        <!-- Artisti -->
+        <div class="feed-section mt-4" th:if="${!#lists.isEmpty(risultati.artisti)}">
+            <div class="section-heading"><h2>Artisti</h2></div>
+            <div class="chip-list">
+                <a class="chip" th:each="a : ${risultati.artisti}" th:href="${a.idApi != null} ? @{/artista/{id}(id=${a.idApi})} : '#'">
+                    <i class="bi bi-mic"></i><span th:text="${a.nome}">Artista</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Album -->
+        <div class="feed-section mt-4" th:if="${!#lists.isEmpty(risultati.album)}">
+            <div class="section-heading"><h2>Album</h2></div>
+            <div class="media-grid">
+                <a class="media-card" th:each="a : ${risultati.album}" th:href="@{/album/{id}(id=${a.idApi})}">
+                    <img th:src="${a.copertinaUrl}" th:alt="|Copertina di ${a.titolo}|" loading="lazy">
+                    <strong th:text="${a.titolo}">Album</strong>
+                    <small th:text="${a.nomeArtista}">Artista</small>
+                </a>
+            </div>
+        </div>
+
+        <!-- Brani -->
+        <div class="feed-section mt-4" th:if="${!#lists.isEmpty(risultati.brani)}">
+            <div class="section-heading"><h2>Brani</h2></div>
+            <div class="panel">
+                <ol class="track-list">
+                    <li th:each="b : ${risultati.brani}">
+                        <a th:href="@{/brano/{id}(id=${b.idApi})}"><th:block th:text="${b.titolo}">Brano</th:block>
+                            <small th:text="|· ${b.nomeArtista} · ${b.titoloAlbum}|">· artista</small></a>
+                        <span class="track-duration" th:text="|${b.durataSecondi / 60}:${#numbers.formatInteger(b.durataSecondi % 60, 2)}|">3:17</span>
+                    </li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- Utenti -->
+        <div class="feed-section mt-4" th:if="${!#lists.isEmpty(utenti)}">
+            <div class="section-heading"><h2>Utenti</h2></div>
+            <div class="panel">
+                <ul class="list-rows">
+                    <li th:each="u : ${utenti}">
+                        <span th:replace="~{fragments/componenti :: avatar(${u.username})}"></span>
+                        <div class="grow">
+                            <strong><th:block th:text="${u.username}">utente</th:block>
+                                <i class="bi bi-patch-check-fill verified" th:if="${u.verificato}"></i></strong>
+                            <small th:text="${u.verificato} ? 'Utente verificato' : 'Utente'">Utente</small>
+                        </div>
+                        <a class="button button-secondary button-small" th:href="@{/profilo/{u}(u=${u.username})}">Vedi profilo</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </th:block>
+</section>
+</body>
+</html>

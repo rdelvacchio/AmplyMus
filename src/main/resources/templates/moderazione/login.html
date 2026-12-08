@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section})}">
+<head>
+    <title>Area riservata · AmplyMus</title>
+</head>
+<body>
+<section>
+    <div class="form-card">
+        <span class="admin-tag"><i class="bi bi-shield-lock"></i> Area riservata</span>
+        <h1>Accesso amministratori</h1>
+        <p class="lead-text">Moderazione dei contenuti e richieste di verifica.</p>
+
+        <div class="flash flash-error" th:if="${param.error}"><i class="bi bi-exclamation-circle"></i> Credenziali non valide o account senza permessi.</div>
+        <div class="flash" th:if="${param.logout}"><i class="bi bi-check-circle"></i> Sei uscito dall'area riservata.</div>
+
+        <form th:action="@{/admin/login}" method="post">
+            <div class="mb-3">
+                <label class="form-label" for="username">Username</label>
+                <input class="form-control" id="username" name="username" autocomplete="username" required autofocus>
+            </div>
+            <div class="mb-4">
+                <label class="form-label" for="password">Password</label>
+                <input class="form-control" id="password" name="password" type="password" autocomplete="current-password" required>
+            </div>
+            <button class="button button-primary w-100" type="submit"><i class="bi bi-box-arrow-in-right"></i> Entra</button>
+        </form>
+        <p class="form-footer"><a th:href="@{/}">Torna al sito</a></p>
+    </div>
+</section>
+</body>
+</html>
