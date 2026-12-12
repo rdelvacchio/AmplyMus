@@ -9,28 +9,32 @@
     <div class="page-header">
         <p class="eyebrow"><span class="eyebrow-dot"></span>Ricerca</p>
         <h1 th:if="${!#strings.isEmpty(q)}">Risultati per "<span th:text="${q}">testo</span>"</h1>
-        <h1 th:if="${#strings.isEmpty(q)}">Cerca nella <span>musica</span></h1>
-        <p>Titolo di un brano o di un album, nome di un artista o di un utente.</p>
+        <h1 th:if="${#strings.isEmpty(q) and tipoRicerca != 'utenti'}">Cerca nella <span>musica</span></h1>
+        <h1 th:if="${#strings.isEmpty(q) and tipoRicerca == 'utenti'}">Cerca tra gli <span>utenti</span></h1>
+        <p th:text="${tipoRicerca == 'utenti'} ? 'Scrivi lo username, anche solo una parte.' : 'Titolo di un brano o di un album, nome di un artista.'">Testo</p>
     </div>
 
     <!-- Barra di ricerca grande (stessa GET della barra nell'header) -->
-    <form class="search-control mb-4" th:action="@{/ricerca}" method="get" role="search">
-        <i class="bi bi-search"></i>
-        <input type="search" name="q" th:value="${q}" placeholder="Es. Rumours, Daft Punk o un nome utente" aria-label="Cerca" autofocus>
-    </form>
+    <form th:replace="~{fragments/componenti :: barraRicerca('search-control search-control-lg mb-4')}"></form>
 
-    <div th:if="${#strings.isEmpty(q)}" class="chip-list">
-        <span class="muted me-1">Prova con:</span>
-        <a class="chip" th:href="@{/ricerca(q='rumours')}">Rumours</a>
-        <a class="chip" th:href="@{/ricerca(q='daft')}">Daft Punk</a>
-        <a class="chip" th:href="@{/ricerca(q='weeknd')}">The Weeknd</a>
-        <a class="chip" th:href="@{/ricerca(q='luca')}">luca</a>
+    <!-- Ricerca inviata vuota: l'avviso compare dove andrebbero i risultati -->
+    <div th:if="${ricercaVuota}" class="flash flash-error" role="alert">
+        <i class="bi bi-exclamation-circle"></i> Inserisci almeno un carattere per cercare.
     </div>
 
+    <div th:if="${#strings.isEmpty(q) and !ricercaVuota and tipoRicerca != 'utenti'}" class="chip-list">
+        <span class="muted me-1">Prova con:</span>
+        <a class="chip" th:href="@{/ricerca(q='rumours',tipo='musica')}">Rumours</a>
+        <a class="chip" th:href="@{/ricerca(q='daft punk',tipo='musica')}">Daft Punk</a>
+        <a class="chip" th:href="@{/ricerca(q='the weeknd',tipo='musica')}">The Weeknd</a>
+    </div>
+
+    <!-- Nessun risultato -->
+    <th:block th:if="${(risultati != null and risultati.vuoto()) or (utenti != null and #lists.isEmpty(utenti))}">
+        <div th:replace="~{fragments/componenti :: vuoto('bi-emoji-frown', 'Nessun risultato', 'Prova con un altro titolo o nome.')}"></div>
+    </th:block>
+
     <th:block th:if="${risultati != null}">
-        <th:block th:if="${risultati.vuoto() and #lists.isEmpty(utenti)}">
-            <div th:replace="~{fragments/componenti :: vuoto('bi-emoji-frown', 'Nessun risultato', 'Prova con un altro titolo o nome.')}"></div>
-        </th:block>
 
         <!-- Artisti -->
         <div class="feed-section mt-4" th:if="${!#lists.isEmpty(risultati.artisti)}">
@@ -68,6 +72,9 @@
             </div>
         </div>
 
+    </th:block>
+
+    <th:block th:if="${utenti != null}">
         <!-- Utenti -->
         <div class="feed-section mt-4" th:if="${!#lists.isEmpty(utenti)}">
             <div class="section-heading"><h2>Utenti</h2></div>

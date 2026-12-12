@@ -5,6 +5,5 @@ public record UtenteDto(
         Long id,
         String username,
         String bio,
-        String immagine,
         boolean verificato
 ) { }

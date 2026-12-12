@@ -33,7 +33,6 @@ public class AccountController {
         ModificaProfiloForm form = new ModificaProfiloForm();
         form.setEmail(u.getEmail());
         form.setBio(u.getBio());
-        form.setImmagine(u.getImmagine());
         model.addAttribute("modificaProfiloForm", form);
         model.addAttribute("paginaAttiva", "profilo");
         return "account/modifica-profilo";

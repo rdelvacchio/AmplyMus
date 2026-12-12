@@ -124,11 +124,13 @@ public class VerificatoServiceImpl implements VerificatoService {
     public void rimuoviBrano(String username, Long idPlaylist, String idApiBrano) {
         Playlist p = playlistDi(username, idPlaylist);
         p.getBrani().removeIf(b -> String.valueOf(b.getIdApi()).equals(idApiBrano));
+        catalogoService.eliminaContenutiInutilizzati();
     }
 
     @Override
     public void eliminaPlaylist(String username, Long idPlaylist) {
         playlistDAO.delete(playlistDi(username, idPlaylist));
+        catalogoService.eliminaContenutiInutilizzati();
     }
 
     @Override
@@ -162,6 +164,7 @@ public class VerificatoServiceImpl implements VerificatoService {
     @Override
     public void rimuoviPreferito(String username, TipoContenuto tipo, String idApi) {
         cercaPreferito(username, tipo, idApi).ifPresent(preferitoDAO::delete);
+        catalogoService.eliminaContenutiInutilizzati();
     }
 
     @Override

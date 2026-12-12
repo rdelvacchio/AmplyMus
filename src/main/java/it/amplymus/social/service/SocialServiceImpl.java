@@ -91,9 +91,13 @@ public class SocialServiceImpl implements SocialService {
 
     @Override
     public Long scriviCommento(String username, Long idRecensione, CommentoForm form) {
+        Utente autore = accountService.trovaEntita(username);
+        if (autore.isAmministratore()) {
+            throw new OperazioneNonConsentitaException("Gli amministratori non possono commentare.");
+        }
         Commento c = new Commento();
         c.setRecensione(recensioniService.trovaEntita(idRecensione));
-        c.setAutore(accountService.trovaEntita(username));
+        c.setAutore(autore);
         c.setTesto(form.getTesto().strip());
         c.setData(LocalDateTime.now());
         return recensioniService.salvaCommento(c);

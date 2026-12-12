@@ -2,6 +2,7 @@ package it.amplymus.account.dao;
 
 import it.amplymus.account.model.Utente;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
 import java.util.List;
@@ -14,6 +15,15 @@ import java.util.Optional;
 public interface UtenteDAO extends JpaRepository<Utente, Long> {
 
     Optional<Utente> findByUsername(String username);
+
+    /**
+     * Elimina l'utente direttamente nel database: recensioni, commenti, like, follow, liste, preferiti,
+     * segnalazioni e richieste spariscono con ON DELETE CASCADE. clearAutomatically svuota la memoria
+     * di Hibernate, che altrimenti terrebbe oggetti collegati a un utente che non esiste piu'.
+     */
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("delete from Utente u where u.id = :id")
+    void eliminaPerId(Long id);
 
     boolean existsByUsername(String username);
 

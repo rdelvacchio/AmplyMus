@@ -28,10 +28,12 @@
                     </div>
                     <blockquote th:text="${r.motivazione}">Motivazione</blockquote>
                     <div class="report-actions">
-                        <form method="post" th:action="@{/admin/richieste/{id}/approva(id=${r.id})}">
+                        <form method="post" th:action="@{/admin/richieste/{id}/approva(id=${r.id})}"
+                              th:attr="data-conferma=|Approvare la richiesta di ${r.username}? Diventerà un utente verificato.|">
                             <button class="button button-primary button-small" type="submit"><i class="bi bi-check-lg"></i> Approva</button>
                         </form>
-                        <form method="post" th:action="@{/admin/richieste/{id}/rifiuta(id=${r.id})}">
+                        <form method="post" th:action="@{/admin/richieste/{id}/rifiuta(id=${r.id})}"
+                              th:attr="data-conferma=|Rifiutare la richiesta di ${r.username}? La richiesta verrà eliminata.|">
                             <button class="button button-danger button-small" type="submit"><i class="bi bi-x-lg"></i> Rifiuta</button>
                         </form>
                     </div>

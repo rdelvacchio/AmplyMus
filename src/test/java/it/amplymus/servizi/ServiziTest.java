@@ -49,6 +49,8 @@ class ServiziTest {
     @Autowired SocialService socialService;
     @Autowired VerificatoService verificatoService;
     @Autowired ModerazioneService moderazioneService;
+    @Autowired it.amplymus.catalogo.dao.AlbumDAO albumDAO;
+    @Autowired it.amplymus.catalogo.dao.BranoDAO branoDAO;
 
     @BeforeEach
     void prepara() {
@@ -111,6 +113,39 @@ class ServiziTest {
         assertEquals(3, recensioniService.trovaPerId(id, null).valutazione());
         recensioniService.eliminaRecensione("anna", id);
         assertTrue(recensioniService.recensioniDiUtente("anna", null).isEmpty());
+    }
+
+    @Test
+    void eliminandoLUltimoRiferimentoSparisceAncheIlContenuto() {
+        rendiVerificato("anna");
+        Long id = recensioneDiAnna();
+        verificatoService.aggiungiPreferito("anna", TipoContenuto.ALBUM, "6237061");
+        assertTrue(albumDAO.existsById(6237061L));
+
+        recensioniService.eliminaRecensione("anna", id);
+        assertTrue(albumDAO.existsById(6237061L));              // lo usa ancora il preferito
+
+        verificatoService.rimuoviPreferito("anna", TipoContenuto.ALBUM, "6237061");
+        assertFalse(albumDAO.existsById(6237061L));             // non lo usa piu' nessuno: eliminato
+    }
+
+    @Test
+    void eliminandoUnaListaSparisconoIBraniNonUsati() {
+        rendiVerificato("anna");
+        PlaylistForm f = new PlaylistForm();
+        f.setTitolo("Viaggio");
+        Long idPlaylist = verificatoService.creaPlaylist("anna", f);
+        verificatoService.aggiungiBrano("anna", idPlaylist, "63480987");
+        assertTrue(branoDAO.existsById(63480987L));
+        verificatoService.eliminaPlaylist("anna", idPlaylist);
+        assertFalse(branoDAO.existsById(63480987L));
+    }
+
+    @Test
+    void eliminandoLAccountSparisconoISuoiContenuti() {
+        recensioneDiAnna();
+        accountService.eliminaAccount("anna");
+        assertFalse(albumDAO.existsById(6237061L));
     }
 
     // ------------------------------------------------------------------ social
@@ -234,6 +269,10 @@ class ServiziTest {
         assertThrows(OperazioneNonConsentitaException.class,
                 () -> recensioniService.scriviRecensione("moderatore", TipoContenuto.ALBUM, "6237061", recensione(4)));
         assertThrows(OperazioneNonConsentitaException.class, () -> accountService.impostaVerificato(admin.getId(), true));
+        Long id = recensioneDiAnna();
+        CommentoForm c = new CommentoForm();
+        c.setTesto("Commento da admin");
+        assertThrows(OperazioneNonConsentitaException.class, () -> socialService.scriviCommento("moderatore", id, c));
         RichiestaVerificaForm f = new RichiestaVerificaForm();
         f.setMotivazione("Vorrei il badge");
         assertThrows(OperazioneNonConsentitaException.class, () -> verificatoService.inviaRichiestaVerifica("moderatore", f));

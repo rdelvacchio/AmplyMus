@@ -12,7 +12,7 @@
         <div>
             <div class="page-header">
                 <h1>Segnalazioni</h1>
-                <p>Recensioni e commenti segnalati dagli utenti. Rimuovi il contenuto o archivia la segnalazione.</p>
+                <p>Recensioni e commenti segnalati dagli utenti. Rimuovi il contenuto oppure ignora la segnalazione.</p>
             </div>
 
             <div class="panel">
@@ -41,7 +41,7 @@
                             <button class="button button-danger button-small" type="submit"><i class="bi bi-person-x"></i> Rimuovi utente</button>
                         </form>
                         <form method="post" th:action="@{/admin/segnalazioni/{id}/archivia(id=${s.id})}">
-                            <button class="button button-secondary button-small" type="submit"><i class="bi bi-archive"></i> Archivia</button>
+                            <button class="button button-ignora button-small" type="submit"><i class="bi bi-x-circle"></i> Ignora</button>
                         </form>
                     </div>
                 </article>

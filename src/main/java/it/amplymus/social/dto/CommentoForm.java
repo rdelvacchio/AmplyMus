@@ -7,7 +7,7 @@ import jakarta.validation.constraints.Size;
 public class CommentoForm {
 
 
-    @NotBlank @Size(max = 1000)
+    @NotBlank(message = "Il commento non può essere vuoto") @Size(max = 1000, message = "Al massimo 1000 caratteri")
     private String testo;
 
     public String getTesto() { return testo; }

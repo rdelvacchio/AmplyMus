@@ -79,3 +79,31 @@ document.addEventListener("DOMContentLoaded", () => {
         originale.addEventListener("input", controlla);
     });
 });
+
+// Conferma prima dell'invio: ogni form con data-conferma="testo" apre la finestra comune
+// (layout/base.html) con i pulsanti Conferma e Annulla. Il form parte solo con Conferma.
+document.addEventListener("DOMContentLoaded", () => {
+    const finestra = document.getElementById("modaleConferma");
+    if (!finestra || typeof bootstrap === "undefined") return;
+    const modale = bootstrap.Modal.getOrCreateInstance(finestra);
+    const testo = finestra.querySelector("[data-testo-conferma]");
+    const conferma = finestra.querySelector("[data-pulsante-conferma]");
+    let formDaInviare = null;
+
+    document.querySelectorAll("form[data-conferma]").forEach(form => {
+        form.addEventListener("submit", e => {
+            if (form.dataset.confermato === "si") return;      // gia' confermato: parte davvero
+            e.preventDefault();
+            formDaInviare = form;
+            testo.textContent = form.dataset.conferma;
+            modale.show();
+        });
+    });
+
+    conferma.addEventListener("click", () => {
+        if (!formDaInviare) return;
+        formDaInviare.dataset.confermato = "si";
+        modale.hide();
+        formDaInviare.requestSubmit();
+    });
+});

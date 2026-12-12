@@ -1,5 +1,6 @@
 package it.amplymus.recensioni.controller;
 
+import it.amplymus.catalogo.service.CatalogoService;
 import it.amplymus.common.enums.TipoContenuto;
 import it.amplymus.common.exception.OperazioneNonConsentitaException;
 import it.amplymus.recensioni.dto.RecensioneDto;
@@ -27,22 +28,36 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class RecensioniController {
 
     private final RecensioniService recensioniService;
+    private final CatalogoService catalogoService;
 
-    public RecensioniController(RecensioniService recensioniService) {
+    public RecensioniController(RecensioniService recensioniService, CatalogoService catalogoService) {
         this.recensioniService = recensioniService;
+        this.catalogoService = catalogoService;
     }
 
-    /** POST dal form "Scrivi la tua recensione" di artista / album / brano. */
+    /** Pagina con il form "Scrivi una recensione" (si arriva dal pulsante nella scheda). */
+    @GetMapping("/{tipo:artista|album|brano}/{idApi}/recensione")
+    public String nuova(@PathVariable String tipo, @PathVariable String idApi, Authentication auth, Model model) {
+        if (Boolean.TRUE.equals(model.getAttribute("adminCorrente"))) {
+            return "redirect:/" + tipo + "/" + idApi;                // gli amministratori non recensiscono
+        }
+        TipoContenuto t = TipoContenuto.valueOf(tipo.toUpperCase());
+        Long gia = recensioniService.idRecensioneDi(auth.getName(), t, idApi);
+        if (gia != null) {
+            return "redirect:/recensione/" + gia + "/modifica";      // una sola recensione: si modifica quella
+        }
+        model.addAttribute("recensioneForm", new RecensioneForm());
+        return paginaScrivi(t, idApi, model);
+    }
+
+    /** POST dal form della pagina "Scrivi una recensione". */
     @PostMapping("/{tipo:artista|album|brano}/{idApi}/recensione")
     public String scrivi(@PathVariable String tipo, @PathVariable String idApi,
                          @Valid @ModelAttribute("recensioneForm") RecensioneForm form, BindingResult errori,
-                         Authentication auth, RedirectAttributes redirect) {
+                         Authentication auth, Model model, RedirectAttributes redirect) {
         String scheda = "redirect:/" + tipo + "/" + idApi;
         if (errori.hasErrors()) {
-            // Post/Redirect/Get: form ed errori sopravvivono al redirect come "flash attribute"
-            redirect.addFlashAttribute("org.springframework.validation.BindingResult.recensioneForm", errori);
-            redirect.addFlashAttribute("recensioneForm", form);
-            return scheda + "#scrivi";
+            return paginaScrivi(TipoContenuto.valueOf(tipo.toUpperCase()), idApi, model);   // stessa pagina con gli errori
         }
         try {
             Long id = recensioniService.scriviRecensione(auth.getName(), TipoContenuto.valueOf(tipo.toUpperCase()), idApi, form);
@@ -52,6 +67,12 @@ public class RecensioniController {
             redirect.addFlashAttribute("messaggio", e.getMessage());
             return scheda;
         }
+    }
+
+    private String paginaScrivi(TipoContenuto tipo, String idApi, Model model) {
+        model.addAttribute("tipo", tipo.name().toLowerCase());
+        model.addAttribute("contenutoRecensito", catalogoService.descriviContenuto(tipo, idApi));   // "contenuto" e' gia' il nome di un parametro del layout
+        return "recensioni/scrivi";
     }
 
     /** Dettaglio di una recensione con i commenti. Pubblica. */

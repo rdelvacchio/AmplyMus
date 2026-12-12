@@ -9,13 +9,13 @@ import jakarta.validation.constraints.Size;
 public class RecensioneForm {
 
 
-    @NotBlank @Size(max = 100)
+    @NotBlank(message = "Dai un titolo alla recensione") @Size(max = 100, message = "Al massimo 100 caratteri")
     private String titolo;
 
-    @NotBlank @Size(max = 2000)
+    @NotBlank(message = "Scrivi il testo della recensione") @Size(max = 2000, message = "Al massimo 2000 caratteri")
     private String testo;
 
-    @Min(1) @Max(5)
+    @Min(value = 1, message = "Scegli un voto da 1 a 5 stelle") @Max(value = 5, message = "Scegli un voto da 1 a 5 stelle")
     private int valutazione;
 
     public String getTitolo() { return titolo; }

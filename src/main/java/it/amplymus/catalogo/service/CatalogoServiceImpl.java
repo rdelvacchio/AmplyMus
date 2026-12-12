@@ -18,6 +18,7 @@ import it.amplymus.integrazioneapi.dto.AlbumDto;
 import it.amplymus.integrazioneapi.dto.ArtistaDto;
 import it.amplymus.integrazioneapi.dto.BranoDto;
 import it.amplymus.integrazioneapi.dto.RisultatiRicercaDto;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -42,7 +43,8 @@ public class CatalogoServiceImpl implements CatalogoService {
     /** Titolo/artista/immagine gia' chiesti a Deezer (chiave "ALBUM:6237061"). Titoli e copertine non cambiano. */
     private final Map<String, ContenutoDto> descrizioni = new ConcurrentHashMap<>();
 
-    public CatalogoServiceImpl(IntegrazioneAPIService integrazioneAPI, AccountService accountService,
+    /** @Lazy su AccountService: AccountServiceImpl usa a sua volta CatalogoService (eliminazione account). */
+    public CatalogoServiceImpl(IntegrazioneAPIService integrazioneAPI, @Lazy AccountService accountService,
                                ArtistaDAO artistaDAO, AlbumDAO albumDAO, BranoDAO branoDAO) {
         this.integrazioneAPI = integrazioneAPI;
         this.accountService = accountService;
@@ -112,6 +114,14 @@ public class CatalogoServiceImpl implements CatalogoService {
                 return branoDAO.save(new Brano(id));
             });
         };
+    }
+
+    @Override
+    @Transactional
+    public void eliminaContenutiInutilizzati() {
+        artistaDAO.eliminaInutilizzati();
+        albumDAO.eliminaInutilizzati();
+        branoDAO.eliminaInutilizzati();
     }
 
     @Override

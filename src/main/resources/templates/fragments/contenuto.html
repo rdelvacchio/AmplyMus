@@ -36,19 +36,22 @@
 
 <!-- Pannello "Scrivi la tua recensione" -->
 <div th:fragment="scrivi" class="panel" id="scrivi">
-    <h2 class="panel-title"><i class="bi bi-feather"></i> Scrivi la tua recensione</h2>
+    <h2 class="panel-title"><i class="bi bi-feather"></i> La tua recensione</h2>
     <p class="muted small">Ogni utente può pubblicare una sola recensione per elemento, e può modificarla o eliminarla.</p>
     <div th:if="${usernameCorrente == null}" class="text-center py-2">
         <a class="button button-primary" th:href="@{/login}">Accedi per recensire</a>
     </div>
     <p th:if="${adminCorrente}" class="muted mb-0">Gli amministratori moderano i contenuti e non scrivono recensioni.</p>
-    <div th:if="${usernameCorrente != null and !adminCorrente and miaRecensione != null}" class="text-center py-2">
-        <p class="muted small">Hai gia' recensito questo contenuto.</p>
+    <!-- Gia' recensito: si puo' solo modificare -->
+    <div th:if="${usernameCorrente != null and !adminCorrente and miaRecensione != null}" class="d-grid gap-2">
+        <p class="muted small mb-0">Hai già recensito questo contenuto.</p>
+        <a class="button button-primary" th:href="@{/recensione/{id}/modifica(id=${miaRecensione})}"><i class="bi bi-pencil"></i> Modifica la tua recensione</a>
         <a class="button button-secondary" th:href="@{/recensione/{id}(id=${miaRecensione})}">Vedi la tua recensione</a>
     </div>
-    <th:block th:if="${usernameCorrente != null and !adminCorrente and miaRecensione == null}">
-        <form th:replace="~{fragments/componenti :: formRecensione(@{/{t}/{id}/recensione(t=${tipo},id=${idApi})}, 'Pubblica recensione')}"></form>
-    </th:block>
+    <!-- Non ancora recensito: il pulsante apre la pagina con il form -->
+    <div th:if="${usernameCorrente != null and !adminCorrente and miaRecensione == null}" class="d-grid">
+        <a class="button button-primary" th:href="@{/{t}/{id}/recensione(t=${tipo},id=${idApi})}"><i class="bi bi-pencil-square"></i> Scrivi una recensione</a>
+    </div>
 </div>
 </body>
 </html>

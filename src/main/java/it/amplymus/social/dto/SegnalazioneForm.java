@@ -7,7 +7,7 @@ import jakarta.validation.constraints.Size;
 public class SegnalazioneForm {
 
 
-    @NotBlank @Size(max = 500)
+    @NotBlank(message = "Scrivi il motivo della segnalazione") @Size(max = 500, message = "Al massimo 500 caratteri")
     private String motivo;
 
     public String getMotivo() { return motivo; }

@@ -27,8 +27,6 @@ public class Utente {
     @Column(length = 500)
     private String bio;
 
-    private String immagine;
-
     @Column(nullable = false)
     private boolean amministratore;
 
@@ -52,8 +50,6 @@ public class Utente {
     public void setPassword(String password) { this.password = password; }
     public String getBio() { return bio; }
     public void setBio(String bio) { this.bio = bio; }
-    public String getImmagine() { return immagine; }
-    public void setImmagine(String immagine) { this.immagine = immagine; }
     public boolean isAmministratore() { return amministratore; }
     public void setAmministratore(boolean amministratore) { this.amministratore = amministratore; }
     public boolean isVerificato() { return verificato; }

@@ -51,7 +51,11 @@ public class SocialController {
             redirect.addFlashAttribute("commentoForm", form);
             return "redirect:/recensione/" + id + "#commenti";
         }
-        socialService.scriviCommento(auth.getName(), id, form);
+        try {
+            socialService.scriviCommento(auth.getName(), id, form);
+        } catch (OperazioneNonConsentitaException e) {
+            redirect.addFlashAttribute("messaggio", e.getMessage());
+        }
         return "redirect:/recensione/" + id + "#commenti";
     }
 

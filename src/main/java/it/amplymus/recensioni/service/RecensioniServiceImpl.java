@@ -155,12 +155,14 @@ public class RecensioniServiceImpl implements RecensioniService {
     public void eliminaRecensione(String username, Long idRecensione) {
         Recensione r = trovaEntita(idRecensione);
         controllaAutore(r.getAutore(), username);
-        recensioneDAO.delete(r);
+        recensioneDAO.delete(r);                          // like, commenti e segnalazioni: ON DELETE CASCADE
+        catalogoService.eliminaContenutiInutilizzati();   // il contenuto, se non lo usa piu' nessuno
     }
 
     @Override
     public void rimuoviRecensione(Long idRecensione) {
         recensioneDAO.delete(trovaEntita(idRecensione));
+        catalogoService.eliminaContenutiInutilizzati();
     }
 
     // ------------------------------------------------------------------ supporto per Social

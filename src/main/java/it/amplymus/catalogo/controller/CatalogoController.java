@@ -4,7 +4,6 @@ import it.amplymus.catalogo.service.CatalogoService;
 import it.amplymus.common.enums.TipoContenuto;
 import it.amplymus.integrazioneapi.dto.BranoDto;
 import it.amplymus.recensioni.dto.RecensioneDto;
-import it.amplymus.recensioni.dto.RecensioneForm;
 import it.amplymus.recensioni.service.RecensioniService;
 import it.amplymus.verificato.service.VerificatoService;
 import org.springframework.security.core.Authentication;
@@ -35,14 +34,25 @@ public class CatalogoController {
         this.verificatoService = verificatoService;
     }
 
+    /**
+     * Ricerca con filtro: tipo=musica (artisti, album, brani) oppure tipo=utenti.
+     * Se la ricerca e' stata inviata vuota, la pagina chiede di scrivere almeno un carattere.
+     */
     @GetMapping("/ricerca")
-    public String ricerca(@RequestParam(name = "q", defaultValue = "") String q, Model model) {
-        String testo = q.strip();
+    public String ricerca(@RequestParam(name = "q", required = false) String q,
+                          @RequestParam(name = "tipo", defaultValue = "musica") String tipo, Model model) {
+        String testo = q == null ? "" : q.strip();
+        String tipoRicerca = tipo.equals("utenti") ? "utenti" : "musica";
         model.addAttribute("paginaAttiva", "esplora");
         model.addAttribute("q", testo);
+        model.addAttribute("tipoRicerca", tipoRicerca);
+        model.addAttribute("ricercaVuota", q != null && testo.isEmpty());
         if (!testo.isEmpty()) {
-            model.addAttribute("risultati", catalogoService.ricercaContenuti(testo));
-            model.addAttribute("utenti", catalogoService.ricercaUtenti(testo));
+            if (tipoRicerca.equals("utenti")) {
+                model.addAttribute("utenti", catalogoService.ricercaUtenti(testo));
+            } else {
+                model.addAttribute("risultati", catalogoService.ricercaContenuti(testo));
+            }
         }
         return "catalogo/ricerca";
     }
@@ -90,8 +100,5 @@ public class CatalogoController {
         model.addAttribute("media", recensioni.stream().mapToInt(RecensioneDto::valutazione).average().orElse(0));
         model.addAttribute("miaRecensione", recensioniService.idRecensioneDi(usernameCorrente, tipo, idApi));
         model.addAttribute("preferito", verificatoService.isPreferito(usernameCorrente, tipo, idApi));
-        if (!model.containsAttribute("recensioneForm")) {     // dopo un errore arriva gia' compilato (flash)
-            model.addAttribute("recensioneForm", new RecensioneForm());
-        }
     }
 }

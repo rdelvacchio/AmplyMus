@@ -51,4 +51,10 @@ public interface CatalogoService {
 
     /** Come sopra, partendo dall'entity. */
     ContenutoDto descriviContenuto(ContenutoAPI contenuto);
+
+    /**
+     * Elimina dal database artisti, album e brani che non sono piu' usati da nessuna recensione,
+     * preferito o lista. Va chiamato dopo ogni eliminazione.
+     */
+    void eliminaContenutiInutilizzati();
 }

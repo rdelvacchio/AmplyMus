@@ -356,6 +356,8 @@ main.page-container { padding-top: 2.2rem; padding-bottom: 4rem; }
 .button-small { min-height: 36px; padding: .45rem .8rem; font-size: .82rem; }
 .button-danger { border-color: #f1c9d3; background: #fff; color: #b4234a; }
 .button-danger:hover { background: #fff3f6; color: #8f1737; }
+.button-ignora { border-color: #c8264f; background: #c8264f; color: #fff; }
+.button-ignora:hover { border-color: #a51d40; background: #a51d40; color: #fff; }
 .button-ghost { background: transparent; color: #686579; border-color: transparent; }
 .button-ghost:hover { background: #f5f2fb; color: var(--violet-dark); }
 .button:disabled { opacity: .55; transform: none; cursor: not-allowed; }
@@ -526,3 +528,19 @@ main.page-container { padding-top: 2.2rem; padding-bottom: 4rem; }
 .password-requisiti li { display: flex; align-items: center; gap: .4rem; transition: color .15s; }
 .password-requisiti li.ok { color: var(--violet); font-weight: 600; }
 .testo-errore { color: #b4234a; }
+
+/* barra di ricerca: filtro Musica/Utenti e pulsante Cerca */
+.search-control { padding-right: .3rem; }
+.search-filter { flex: 0 0 auto; height: 32px; padding: 0 .45rem; border: 0; border-right: 1px solid var(--line); border-radius: 8px 0 0 8px; background: transparent; color: var(--ink); font: inherit; font-size: .8rem; font-weight: 600; cursor: pointer; outline: 0; }
+.search-filter:focus-visible { box-shadow: 0 0 0 3px rgb(115 84 216 / 18%); }
+.search-submit { flex: 0 0 auto; height: 34px; padding: 0 .85rem; border: 0; border-radius: 9px; background: var(--violet); color: #fff; font: inherit; font-size: .8rem; font-weight: 600; cursor: pointer; transition: background .18s ease; }
+.search-submit:hover, .search-submit:focus-visible { background: var(--violet-dark); outline: 0; }
+.search-control-lg { height: 52px; }
+.search-control-lg .search-submit { height: 40px; padding: 0 1.2rem; }
+
+/* footer con chi siamo e assistenza */
+.footer-grid { display: grid; grid-template-columns: 1fr 1.4fr 1.2fr; gap: 2rem; padding-top: 2rem; padding-bottom: 1.5rem; }
+.footer-title { margin: 0 0 .5rem; color: var(--ink); font-size: .82rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.footer-text { margin: 0; color: #696678; font-size: .86rem; line-height: 1.55; }
+.footer-bottom { padding-top: .9rem; padding-bottom: 1.2rem; border-top: 1px solid #f0eef4; }
+@media (max-width: 767px) { .footer-grid { grid-template-columns: 1fr; gap: 1.2rem; } }

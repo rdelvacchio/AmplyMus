@@ -62,7 +62,7 @@
                     </div>
                 </div>
 
-                <form class="mt-3" th:if="${usernameCorrente != null}" th:action="@{/recensione/{id}/commento(id=${r.id})}"
+                <form class="mt-3" th:if="${usernameCorrente != null and !adminCorrente}" th:action="@{/recensione/{id}/commento(id=${r.id})}"
                       th:object="${commentoForm}" method="post" novalidate>
                     <label class="form-label" for="testoCommento">Il tuo commento</label>
                     <textarea class="form-control" id="testoCommento" rows="3" th:field="*{testo}" maxlength="1000"
@@ -70,6 +70,7 @@
                     <div class="invalid-feedback" th:errors="*{testo}">Errore</div>
                     <button class="button button-primary button-small mt-2" type="submit"><i class="bi bi-send"></i> Commenta</button>
                 </form>
+                <p class="muted mt-3 mb-0" th:if="${adminCorrente}">Gli amministratori non possono commentare.</p>
                 <p class="muted mt-3 mb-0" th:if="${usernameCorrente == null}"><a class="text-link" th:href="@{/login}">Accedi</a> per commentare.</p>
             </div>
         </div>

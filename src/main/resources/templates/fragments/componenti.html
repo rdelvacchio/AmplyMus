@@ -94,6 +94,18 @@
        th:href="@{/recensione/{id}(id=${r.id})} + '#segnala'"><i class="bi bi-flag"></i> Segnala</a>
 </div>
 
+<!-- Barra di ricerca (header e pagina Ricerca): filtro Musica / Utenti + testo + pulsante Cerca.
+     Legge dal model q e tipoRicerca (se ci sono). -->
+<form th:fragment="barraRicerca(classi)" th:class="${classi}" th:action="@{/ricerca}" method="get" role="search">
+    <select class="search-filter" name="tipo" aria-label="Cerca tra">
+        <option value="musica" th:selected="${tipoRicerca != 'utenti'}">Musica</option>
+        <option value="utenti" th:selected="${tipoRicerca == 'utenti'}">Utenti</option>
+    </select>
+    <i class="bi bi-search" aria-hidden="true"></i>
+    <input type="search" name="q" th:value="${q}" placeholder="Cerca..." aria-label="Testo da cercare">
+    <button class="search-submit" type="submit">Cerca</button>
+</form>
+
 <!-- Form scrivi / modifica recensione. Usa ${recensioneForm} dal model. -->
 <form th:fragment="formRecensione(azione, testoBottone)" th:action="${azione}" th:object="${recensioneForm}" method="post" novalidate>
     <div class="mb-3">

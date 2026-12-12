@@ -1,6 +1,6 @@
 -- =====================================================================
 -- AmplyMus - V1__schema_iniziale.sql
--- Schema iniziale del database, derivato dal CD_SDD (Entity Class Diagram ristrutturato).
+-- Schema del database di AmplyMus.
 -- Gira su PostgreSQL (Supabase) e su H2 in modalita' PostgreSQL (test): niente sintassi
 -- specifica di un solo DBMS.
 --
@@ -8,12 +8,11 @@
 --  * chiavi primarie BIGINT auto-incrementali (Long nelle entity, GenerationType.IDENTITY);
 --  * nomi in italiano, snake_case, tabelle al singolare (come @Table nelle entity);
 --  * ON DELETE CASCADE su tutte le chiavi esterne: eliminando un utente, una recensione o un
---    commento sparisce tutto cio' che ne dipende (RF_GA_5, RF_GR_5, RF_GM_3/4/5, diritto
---    all'oblio GDPR come da SDD);
+--    commento sparisce tutto cio' che ne dipende;
 --  * Artista, Album e Brano in tre tabelle separate; recensione e preferito puntano a uno
 --    solo dei tre (tre colonne facoltative + CHECK "esattamente una");
---  * i vincoli del RAD che si possono esprimere sui dati (una recensione per elemento,
---    niente follow a se stessi, valutazione 1-5...) sono imposti anche qui, non solo nei service.
+--  * le regole che si possono esprimere sui dati (una recensione per elemento, niente follow
+--    a se stessi, valutazione 1-5, admin mai verificato...) sono imposte anche qui, non solo nei service.
 -- =====================================================================
 
 
@@ -21,6 +20,8 @@
 -- UTENTE (sottosistema Account)
 -- Un'unica tabella per utente registrato, verificato e amministratore: i ruoli sono due boolean
 -- che UtenteDetailsService traduce in authority di Spring Security.
+-- Un amministratore non puo' essere anche verificato (e viceversa).
+-- Gli utenti non hanno immagine del profilo: le pagine mostrano le iniziali.
 -- Username ed email vengono salvati in minuscolo dal service: i CHECK lo garantiscono, cosi'
 -- "Mario" e "mario" non possono diventare due account diversi.
 -- ---------------------------------------------------------------------
@@ -30,47 +31,47 @@ CREATE TABLE utente (
     email           VARCHAR(255) NOT NULL,
     password        VARCHAR(255) NOT NULL,           -- solo l'hash, mai la password in chiaro
     bio             VARCHAR(500),
-    immagine        VARCHAR(255),                    -- URL dell'immagine; NULL = immagine di default
     amministratore  BOOLEAN      NOT NULL DEFAULT FALSE,
     verificato      BOOLEAN      NOT NULL DEFAULT FALSE,
     CONSTRAINT uk_utente_username UNIQUE (username),
     CONSTRAINT uk_utente_email    UNIQUE (email),
     CONSTRAINT ck_utente_username CHECK (username = LOWER(username) AND LENGTH(TRIM(username)) > 0),
-    CONSTRAINT ck_utente_email    CHECK (email = LOWER(email) AND LENGTH(TRIM(email)) > 0)
+    CONSTRAINT ck_utente_email    CHECK (email = LOWER(email) AND LENGTH(TRIM(email)) > 0),
+    CONSTRAINT ck_utente_admin_non_verificato CHECK (NOT (amministratore AND verificato))
 );
 
--- Associazione riflessiva "segue" (RF_GS_8/9). Chiave doppia = non si segue due volte la stessa persona.
+-- Associazione riflessiva "segue". Chiave doppia = non si segue due volte la stessa persona.
 CREATE TABLE follow (
     follower_id  BIGINT NOT NULL,
     seguito_id   BIGINT NOT NULL,
     CONSTRAINT pk_follow PRIMARY KEY (follower_id, seguito_id),
     CONSTRAINT fk_follow_follower FOREIGN KEY (follower_id) REFERENCES utente (id) ON DELETE CASCADE,
     CONSTRAINT fk_follow_seguito  FOREIGN KEY (seguito_id)  REFERENCES utente (id) ON DELETE CASCADE,
-    CONSTRAINT ck_follow_non_se_stesso CHECK (follower_id <> seguito_id)   -- RF_GS_8
+    CONSTRAINT ck_follow_non_se_stesso CHECK (follower_id <> seguito_id)
 );
 CREATE INDEX ix_follow_seguito ON follow (seguito_id);
 
 
 -- ---------------------------------------------------------------------
 -- ARTISTA, ALBUM, BRANO (sottosistema Catalogo)
--- Tre tabelle separate, una per classe del CD_SDD. In Java hanno in comune la superclasse
+-- Tre tabelle separate, una per classe. In Java hanno in comune la superclasse
 -- ContenutoAPI (@MappedSuperclass: solo codice condiviso, nessuna tabella).
--- Il catalogo NON viene copiato: la ricerca interroga sempre Deezer. Una riga nasce solo quando
--- un elemento viene recensito, messo nei preferiti o aggiunto a una playlist, perche' quelle
--- tabelle hanno bisogno di una chiave esterna verso di lui.
--- La chiave primaria e' direttamente l'id di Deezer (id_api), unico dentro ogni categoria:
--- titolo, immagine e il resto si chiedono sempre a Deezer tramite id_api.
+-- Il catalogo NON viene copiato: la ricerca interroga sempre il catalogo esterno. Una riga nasce
+-- solo quando un elemento viene recensito, messo nei preferiti o aggiunto a una lista, e viene
+-- eliminata dall'applicazione quando nessuno lo usa piu'.
+-- La chiave primaria e' direttamente l'id del catalogo esterno (id_api), unico dentro ogni
+-- categoria: titolo, immagine e il resto si chiedono sempre al catalogo tramite id_api.
 -- ---------------------------------------------------------------------
 CREATE TABLE artista (
-    id_api  BIGINT PRIMARY KEY          -- id di Deezer: e' lui la chiave, niente id interno
+    id_api  BIGINT PRIMARY KEY          -- id del catalogo esterno: e' lui la chiave
 );
 
 CREATE TABLE album (
-    id_api  BIGINT PRIMARY KEY          -- id di Deezer: e' lui la chiave, niente id interno
+    id_api  BIGINT PRIMARY KEY          -- id del catalogo esterno: e' lui la chiave
 );
 
 CREATE TABLE brano (
-    id_api  BIGINT PRIMARY KEY          -- id di Deezer: e' lui la chiave, niente id interno
+    id_api  BIGINT PRIMARY KEY          -- id del catalogo esterno: e' lui la chiave
 );
 
 
@@ -96,7 +97,7 @@ CREATE TABLE recensione (
            (artista_id IS NOT NULL AND album_id IS NULL     AND brano_id IS NULL)
         OR (artista_id IS NULL     AND album_id IS NOT NULL AND brano_id IS NULL)
         OR (artista_id IS NULL     AND album_id IS NULL     AND brano_id IS NOT NULL)),
-    -- RF_GR_3: una sola recensione per elemento (i NULL non entrano nel confronto)
+    -- una sola recensione per elemento (i NULL non entrano nel confronto)
     CONSTRAINT uk_recensione_autore_artista UNIQUE (autore_id, artista_id),
     CONSTRAINT uk_recensione_autore_album   UNIQUE (autore_id, album_id),
     CONSTRAINT uk_recensione_autore_brano   UNIQUE (autore_id, brano_id),
@@ -107,9 +108,9 @@ CREATE TABLE recensione (
 CREATE INDEX ix_recensione_artista ON recensione (artista_id);   -- recensioni di un artista
 CREATE INDEX ix_recensione_album   ON recensione (album_id);     -- recensioni di un album
 CREATE INDEX ix_recensione_brano   ON recensione (brano_id);     -- recensioni di un brano
-CREATE INDEX ix_recensione_data      ON recensione (data);           -- "Scopri" e "Seguiti" dalla piu' recente
+CREATE INDEX ix_recensione_data    ON recensione (data);         -- "Scopri" e "Seguiti" dalla piu' recente
 
--- Associazione "like" Utente-Recensione (RF_GS_3/4). Chiave doppia = un solo like per recensione.
+-- Associazione "like" Utente-Recensione. Chiave doppia = un solo like per recensione.
 CREATE TABLE like_recensione (
     recensione_id  BIGINT NOT NULL,
     utente_id      BIGINT NOT NULL,
@@ -128,7 +129,7 @@ CREATE TABLE commento (
     recensione_id  BIGINT        NOT NULL,
     CONSTRAINT fk_commento_autore     FOREIGN KEY (autore_id)     REFERENCES utente (id)     ON DELETE CASCADE,
     CONSTRAINT fk_commento_recensione FOREIGN KEY (recensione_id) REFERENCES recensione (id) ON DELETE CASCADE,
-    CONSTRAINT ck_commento_testo CHECK (LENGTH(TRIM(testo)) > 0)                   -- RF_GS_5
+    CONSTRAINT ck_commento_testo CHECK (LENGTH(TRIM(testo)) > 0)
 );
 CREATE INDEX ix_commento_recensione ON commento (recensione_id);
 CREATE INDEX ix_commento_autore     ON commento (autore_id);
@@ -138,7 +139,7 @@ CREATE INDEX ix_commento_autore     ON commento (autore_id);
 -- SEGNALAZIONE (sottosistema Social)
 -- Riguarda una recensione OPPURE un commento, mai entrambi e mai nessuno dei due.
 -- Lo stesso utente puo' segnalare piu' volte lo stesso contenuto (nessun vincolo unico).
--- Non c'e' uno stato: "rimuovi segnalazione" (RF_GM_8) elimina la riga.
+-- Non c'e' uno stato: archiviare una segnalazione elimina la riga.
 -- ---------------------------------------------------------------------
 CREATE TABLE segnalazione (
     id             BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
@@ -162,9 +163,9 @@ CREATE INDEX ix_segnalazione_autore     ON segnalazione (autore_id);
 
 -- ---------------------------------------------------------------------
 -- RICHIESTA_VERIFICA (sottosistema Verificato)
--- Al massimo una per utente (0..1 nel CD_SDD): una riga presente = richiesta in attesa.
+-- Al massimo una per utente: una riga presente = richiesta in attesa.
 -- L'amministratore la elimina quando approva o rifiuta; dopo l'eliminazione l'utente
--- puo' inviarne una nuova (RF_GVE_1, RF_GM_9/10).
+-- puo' inviarne una nuova.
 -- ---------------------------------------------------------------------
 CREATE TABLE richiesta_verifica (
     id           BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
@@ -178,7 +179,7 @@ CREATE TABLE richiesta_verifica (
 
 
 -- ---------------------------------------------------------------------
--- PLAYLIST (sottosistema Verificato)
+-- PLAYLIST (sottosistema Verificato; nelle pagine "lista a tema")
 -- I brani hanno un ordine preciso: la colonna "posizione" (0, 1, 2...) la gestisce Hibernate
 -- con @OrderColumn sulla List<Brano>. La chiave e' (playlist, posizione).
 -- ---------------------------------------------------------------------
@@ -187,7 +188,7 @@ CREATE TABLE playlist (
     titolo     VARCHAR(100) NOT NULL,
     autore_id  BIGINT       NOT NULL,
     CONSTRAINT fk_playlist_autore FOREIGN KEY (autore_id) REFERENCES utente (id) ON DELETE CASCADE,
-    CONSTRAINT ck_playlist_titolo CHECK (LENGTH(TRIM(titolo)) > 0)                -- RF_GVE_4
+    CONSTRAINT ck_playlist_titolo CHECK (LENGTH(TRIM(titolo)) > 0)
 );
 CREATE INDEX ix_playlist_autore ON playlist (autore_id);
 
@@ -207,7 +208,7 @@ CREATE INDEX ix_playlist_brano_brano ON playlist_brano (brano_id);
 -- PREFERITO (sottosistema Verificato)
 -- Associazioni "preferiti" Utente-Artista, Utente-Album, Utente-Brano in un'unica tabella:
 -- ogni riga punta a esattamente uno dei tre (stesso schema di recensione e segnalazione).
--- I vincoli unici realizzano RF_GVE_7: lo stesso elemento non si aggiunge due volte.
+-- I vincoli unici impediscono di aggiungere due volte lo stesso elemento.
 -- ---------------------------------------------------------------------
 CREATE TABLE preferito (
     id          BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,

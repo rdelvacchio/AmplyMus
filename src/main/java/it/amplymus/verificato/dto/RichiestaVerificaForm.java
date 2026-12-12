@@ -7,7 +7,7 @@ import jakarta.validation.constraints.Size;
 public class RichiestaVerificaForm {
 
 
-    @NotBlank @Size(max = 1000)
+    @NotBlank(message = "Scrivi perché vuoi essere verificato") @Size(max = 1000, message = "Al massimo 1000 caratteri")
     private String motivazione;
 
     public String getMotivazione() { return motivazione; }

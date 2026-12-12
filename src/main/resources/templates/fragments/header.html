@@ -25,10 +25,7 @@
 
         <div class="header-actions">
             <!-- Ricerca: GET /ricerca?q=... -->
-            <form class="search-control" th:action="@{/ricerca}" method="get" role="search">
-                <i class="bi bi-search" aria-hidden="true"></i>
-                <input type="search" name="q" th:value="${q}" placeholder="Cerca artisti, album, brani, utenti..." aria-label="Cerca">
-            </form>
+            <form th:replace="~{fragments/componenti :: barraRicerca('search-control')}"></form>
 
             <!-- Ospite -->
             <a th:if="${usernameCorrente == null}" class="button button-primary header-login" th:href="@{/login}">

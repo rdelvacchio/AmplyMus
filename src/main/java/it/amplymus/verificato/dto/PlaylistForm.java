@@ -7,7 +7,7 @@ import jakarta.validation.constraints.Size;
 public class PlaylistForm {
 
 
-    @NotBlank @Size(max = 100)
+    @NotBlank(message = "Dai un titolo alla lista") @Size(max = 100, message = "Al massimo 100 caratteri")
     private String titolo;
 
     public String getTitolo() { return titolo; }

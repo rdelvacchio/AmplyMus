@@ -5,6 +5,7 @@ import it.amplymus.account.dto.ModificaProfiloForm;
 import it.amplymus.account.dto.RegistrazioneForm;
 import it.amplymus.account.dto.UtenteDto;
 import it.amplymus.account.model.Utente;
+import it.amplymus.catalogo.service.CatalogoService;
 import it.amplymus.common.exception.OperazioneNonConsentitaException;
 import it.amplymus.common.exception.RisorsaNonTrovataException;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -25,10 +26,12 @@ public class AccountServiceImpl implements AccountService {
 
     private final UtenteDAO utenteDAO;
     private final PasswordEncoder passwordEncoder;
+    private final CatalogoService catalogoService;
 
-    public AccountServiceImpl(UtenteDAO utenteDAO, PasswordEncoder passwordEncoder) {
+    public AccountServiceImpl(UtenteDAO utenteDAO, PasswordEncoder passwordEncoder, CatalogoService catalogoService) {
         this.utenteDAO = utenteDAO;
         this.passwordEncoder = passwordEncoder;
+        this.catalogoService = catalogoService;
     }
 
     @Override
@@ -60,7 +63,6 @@ public class AccountServiceImpl implements AccountService {
         }
         u.setEmail(email);
         u.setBio(vuotoComeNull(form.getBio()));
-        u.setImmagine(vuotoComeNull(form.getImmagine()));
         if (form.getNuovaPassword() != null && !form.getNuovaPassword().isBlank()) {
             if (form.getNuovaPassword().length() < 8) {
                 throw new OperazioneNonConsentitaException("La nuova password deve avere almeno 8 caratteri");
@@ -72,7 +74,8 @@ public class AccountServiceImpl implements AccountService {
 
     @Override
     public void eliminaAccount(String username) {
-        utenteDAO.delete(trovaEntita(username));   // recensioni, commenti, playlist... spariscono con ON DELETE CASCADE
+        utenteDAO.eliminaPerId(trovaEntita(username).getId());   // tutto il resto: ON DELETE CASCADE
+        catalogoService.eliminaContenutiInutilizzati();   // e i contenuti che usava solo lui
     }
 
     @Override
@@ -126,7 +129,7 @@ public class AccountServiceImpl implements AccountService {
     // --- supporto
 
     static UtenteDto versoDto(Utente u) {
-        return new UtenteDto(u.getId(), u.getUsername(), u.getBio(), u.getImmagine(), u.isVerificato());
+        return new UtenteDto(u.getId(), u.getUsername(), u.getBio(), u.isVerificato());
     }
 
     private static String minuscolo(String s) {
