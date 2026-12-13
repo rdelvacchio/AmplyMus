@@ -42,7 +42,7 @@
                     <li><a class="dropdown-item" th:href="@{/profilo}"><i class="bi bi-person me-2"></i>Profilo</a></li>
                     <li><a class="dropdown-item" th:href="@{/account/modifica}"><i class="bi bi-gear me-2"></i>Modifica profilo</a></li>
                     <li th:if="${!verificatoCorrente and !adminCorrente}"><a class="dropdown-item" th:href="@{/verifica}"><i class="bi bi-patch-check me-2"></i>Richiedi verifica</a></li>
-                    <li th:if="${verificatoCorrente}"><a class="dropdown-item" th:href="@{/playlist/nuova}"><i class="bi bi-music-note-list me-2"></i>Nuova lista</a></li>
+                    <li th:if="${verificatoCorrente}"><a class="dropdown-item" th:href="@{/playlist/nuova}"><i class="bi bi-music-note-list me-2"></i>Nuova playlist</a></li>
                     <li><hr class="dropdown-divider"></li>
                     <li>
                         <!-- Il logout e' un POST: th:action aggiunge da solo il token CSRF -->

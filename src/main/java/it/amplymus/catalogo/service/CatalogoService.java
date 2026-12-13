@@ -18,6 +18,9 @@ import java.util.List;
  */
 public interface CatalogoService {
 
+    /** Lunghezza massima del testo di ricerca (contato senza spazi iniziali e finali). */
+    int RICERCA_MAX = 100;
+
     /** Ricerca di artisti, album e brani per testo. */
     RisultatiRicercaDto ricercaContenuti(String titolo);
 
@@ -54,7 +57,7 @@ public interface CatalogoService {
 
     /**
      * Elimina dal database artisti, album e brani che non sono piu' usati da nessuna recensione,
-     * preferito o lista. Va chiamato dopo ogni eliminazione.
+     * preferito o playlist. Va chiamato dopo ogni eliminazione.
      */
     void eliminaContenutiInutilizzati();
 }

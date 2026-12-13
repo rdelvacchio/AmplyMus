@@ -130,7 +130,7 @@ class ServiziTest {
     }
 
     @Test
-    void eliminandoUnaListaSparisconoIBraniNonUsati() {
+    void eliminandoUnaPlaylistSparisconoIBraniNonUsati() {
         rendiVerificato("anna");
         PlaylistForm f = new PlaylistForm();
         f.setTitolo("Viaggio");

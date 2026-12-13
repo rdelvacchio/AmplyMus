@@ -68,17 +68,19 @@ public class VerificatoController {
     @GetMapping("/playlist/nuova")
     public String nuova(Model model) {
         model.addAttribute("playlistForm", new PlaylistForm());
+        model.addAttribute("azionePlaylist", "/playlist/nuova");
         return "verificato/playlist-form";
     }
 
     @PostMapping("/playlist/nuova")
     public String crea(@Valid @ModelAttribute("playlistForm") PlaylistForm form, BindingResult errori,
-                       Authentication auth, RedirectAttributes redirect) {
+                       Authentication auth, Model model, RedirectAttributes redirect) {
         if (errori.hasErrors()) {
+            model.addAttribute("azionePlaylist", "/playlist/nuova");
             return "verificato/playlist-form";
         }
         Long id = verificatoService.creaPlaylist(auth.getName(), form);
-        redirect.addFlashAttribute("messaggio", "Lista creata: aggiungi i brani dalla loro pagina.");
+        redirect.addFlashAttribute("messaggio", "Playlist creata: aggiungi i brani dalla loro pagina.");
         return "redirect:/playlist/" + id;
     }
 
@@ -86,12 +88,13 @@ public class VerificatoController {
     public String rinomina(@PathVariable Long id, Authentication auth, Model model) {
         PlaylistDto p = verificatoService.trovaPlaylist(id);
         if (!p.autoreUsername().equals(auth.getName())) {
-            throw new OperazioneNonConsentitaException("Puoi modificare solo le tue liste.");
+            throw new OperazioneNonConsentitaException("Puoi modificare solo le tue playlist.");
         }
         PlaylistForm form = new PlaylistForm();
         form.setTitolo(p.titolo());
         model.addAttribute("playlistForm", form);
         model.addAttribute("idPlaylist", id);
+        model.addAttribute("azionePlaylist", "/playlist/" + id + "/rinomina");
         return "verificato/playlist-form";
     }
 
@@ -100,18 +103,19 @@ public class VerificatoController {
                             BindingResult errori, Authentication auth, Model model, RedirectAttributes redirect) {
         if (errori.hasErrors()) {
             model.addAttribute("idPlaylist", id);
+            model.addAttribute("azionePlaylist", "/playlist/" + id + "/rinomina");
             return "verificato/playlist-form";
         }
         verificatoService.rinominaPlaylist(auth.getName(), id, form);
-        redirect.addFlashAttribute("messaggio", "Lista rinominata.");
+        redirect.addFlashAttribute("messaggio", "Playlist rinominata.");
         return "redirect:/playlist/" + id;
     }
 
     @PostMapping("/playlist/{id}/elimina")
     public String elimina(@PathVariable Long id, Authentication auth, RedirectAttributes redirect) {
         verificatoService.eliminaPlaylist(auth.getName(), id);
-        redirect.addFlashAttribute("messaggio", "Lista eliminata.");
-        return "redirect:/profilo#liste";
+        redirect.addFlashAttribute("messaggio", "Playlist eliminata.");
+        return "redirect:/profilo#playlist";
     }
 
     @PostMapping("/playlist/{id}/aggiungi/{idApiBrano}")
@@ -119,7 +123,7 @@ public class VerificatoController {
                                 RedirectAttributes redirect) {
         try {
             verificatoService.aggiungiBrano(auth.getName(), id, idApiBrano);
-            redirect.addFlashAttribute("messaggio", "Brano aggiunto alla lista.");
+            redirect.addFlashAttribute("messaggio", "Brano aggiunto alla playlist.");
         } catch (OperazioneNonConsentitaException e) {
             redirect.addFlashAttribute("messaggio", e.getMessage());
         }
@@ -130,7 +134,7 @@ public class VerificatoController {
     public String rimuoviBrano(@PathVariable Long id, @PathVariable String idApiBrano, Authentication auth,
                                RedirectAttributes redirect) {
         verificatoService.rimuoviBrano(auth.getName(), id, idApiBrano);
-        redirect.addFlashAttribute("messaggio", "Brano rimosso dalla lista.");
+        redirect.addFlashAttribute("messaggio", "Brano rimosso dalla playlist.");
         return "redirect:/playlist/" + id;
     }
 

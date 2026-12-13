@@ -2,7 +2,7 @@
 <html lang="it" xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout/base :: layout(~{::title}, ~{::section})}">
 <head>
-    <title th:text="|Recensisci ${contenutoRecensito.titolo} · AmplyMus|">Scrivi recensione · AmplyMus</title>
+    <title th:text="'Recensisci ' + ${contenutoRecensito.titolo} + ' - AmplyMus'">Scrivi recensione - AmplyMus</title>
 </head>
 <body>
 <section>
@@ -10,7 +10,7 @@
         <p class="eyebrow"><span class="eyebrow-dot"></span>Nuova recensione</p>
         <h1 th:text="${contenutoRecensito.titolo}">Titolo contenuto</h1>
         <p class="lead-text" th:if="${contenutoRecensito.nomeArtista != null}" th:text="${contenutoRecensito.nomeArtista}">Artista</p>
-        <form th:replace="~{fragments/componenti :: formRecensione(@{/{t}/{id}/recensione(t=${tipo},id=${contenutoRecensito.idApi})}, 'Pubblica recensione')}"></form>
+        <form th:replace="~{fragments/componenti :: formRecensione('Pubblica recensione')}"></form>
         <p class="form-footer"><a th:href="@{${contenutoRecensito.percorso()}}">Annulla</a></p>
     </div>
 </section>

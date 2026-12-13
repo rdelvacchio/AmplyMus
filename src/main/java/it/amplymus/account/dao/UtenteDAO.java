@@ -17,7 +17,7 @@ public interface UtenteDAO extends JpaRepository<Utente, Long> {
     Optional<Utente> findByUsername(String username);
 
     /**
-     * Elimina l'utente direttamente nel database: recensioni, commenti, like, follow, liste, preferiti,
+     * Elimina l'utente direttamente nel database: recensioni, commenti, like, follow, playlist, preferiti,
      * segnalazioni e richieste spariscono con ON DELETE CASCADE. clearAutomatically svuota la memoria
      * di Hibernate, che altrimenti terrebbe oggetti collegati a un utente che non esiste piu'.
      */

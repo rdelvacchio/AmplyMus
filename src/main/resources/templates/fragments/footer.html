@@ -23,7 +23,7 @@
         </div>
     </div>
     <div class="container page-container footer-bottom">
-        <span class="footer-note" th:text="|© ${#temporals.year(#temporals.createNow())} AmplyMus|">© AmplyMus</span>
+        <span class="footer-note" th:text="'© ' + ${#temporals.year(#temporals.createNow())} + ' AmplyMus'">© AmplyMus</span>
     </div>
 </footer>
 </body>

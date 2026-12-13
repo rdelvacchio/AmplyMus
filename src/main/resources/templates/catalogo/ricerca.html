@@ -2,7 +2,7 @@
 <html lang="it" xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout/base :: layout(~{::title}, ~{::section})}">
 <head>
-    <title>Esplora · AmplyMus</title>
+    <title>Esplora - AmplyMus</title>
 </head>
 <body>
 <section>
@@ -21,8 +21,11 @@
     <div th:if="${ricercaVuota}" class="flash flash-error" role="alert">
         <i class="bi bi-exclamation-circle"></i> Inserisci almeno un carattere per cercare.
     </div>
+    <div th:if="${ricercaTroppoLunga}" class="flash flash-error" role="alert">
+        <i class="bi bi-exclamation-circle"></i> La ricerca puo' contenere al massimo 100 caratteri.
+    </div>
 
-    <div th:if="${#strings.isEmpty(q) and !ricercaVuota and tipoRicerca != 'utenti'}" class="chip-list">
+    <div th:if="${#strings.isEmpty(q) and !ricercaVuota and !ricercaTroppoLunga and tipoRicerca != 'utenti'}" class="chip-list">
         <span class="muted me-1">Prova con:</span>
         <a class="chip" th:href="@{/ricerca(q='rumours',tipo='musica')}">Rumours</a>
         <a class="chip" th:href="@{/ricerca(q='daft punk',tipo='musica')}">Daft Punk</a>
@@ -40,9 +43,10 @@
         <div class="feed-section mt-4" th:if="${!#lists.isEmpty(risultati.artisti)}">
             <div class="section-heading"><h2>Artisti</h2></div>
             <div class="chip-list">
-                <a class="chip" th:each="a : ${risultati.artisti}" th:href="${a.idApi != null} ? @{/artista/{id}(id=${a.idApi})} : '#'">
-                    <i class="bi bi-mic"></i><span th:text="${a.nome}">Artista</span>
-                </a>
+                <th:block th:each="a : ${risultati.artisti}">
+                    <a th:if="${a.idApi != null}" class="chip" th:href="@{/artista/{id}(id=${a.idApi})}"><i class="bi bi-mic"></i><span th:text="${a.nome}">Artista</span></a>
+                    <span th:unless="${a.idApi != null}" class="chip"><i class="bi bi-mic"></i><span th:text="${a.nome}">Artista</span></span>
+                </th:block>
             </div>
         </div>
 
@@ -51,7 +55,7 @@
             <div class="section-heading"><h2>Album</h2></div>
             <div class="media-grid">
                 <a class="media-card" th:each="a : ${risultati.album}" th:href="@{/album/{id}(id=${a.idApi})}">
-                    <img th:src="${a.copertinaUrl}" th:alt="|Copertina di ${a.titolo}|" loading="lazy">
+                    <img th:src="${a.copertinaUrl}" th:alt="'Copertina di ' + ${a.titolo}" loading="lazy">
                     <strong th:text="${a.titolo}">Album</strong>
                     <small th:text="${a.nomeArtista}">Artista</small>
                 </a>
@@ -65,8 +69,8 @@
                 <ol class="track-list">
                     <li th:each="b : ${risultati.brani}">
                         <a th:href="@{/brano/{id}(id=${b.idApi})}"><th:block th:text="${b.titolo}">Brano</th:block>
-                            <small th:text="|· ${b.nomeArtista} · ${b.titoloAlbum}|">· artista</small></a>
-                        <span class="track-duration" th:text="|${b.durataSecondi / 60}:${#numbers.formatInteger(b.durataSecondi % 60, 2)}|">3:17</span>
+                            <small th:text="'- ' + ${b.nomeArtista} + ' - ' + ${b.titoloAlbum}">- artista</small></a>
+                        <span class="track-duration" th:text="${b.durataSecondi / 60} + ':' + ${#numbers.formatInteger(b.durataSecondi % 60, 2)}">3:17</span>
                     </li>
                 </ol>
             </div>

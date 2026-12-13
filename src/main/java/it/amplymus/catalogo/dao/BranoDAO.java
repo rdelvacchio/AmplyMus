@@ -12,7 +12,7 @@ import org.springframework.data.jpa.repository.Query;
 public interface BranoDAO extends JpaRepository<Brano, Long> {
 
     /**
-     * Elimina i contenuti che non sono piu' usati da niente (nessuna recensione, nessun preferito, nessuna lista).
+     * Elimina i contenuti che non sono piu' usati da niente (nessuna recensione, nessun preferito, nessuna playlist).
      * flushAutomatically: prima scrive nel database le eliminazioni gia' fatte nella transazione.
      * @return quanti contenuti sono stati eliminati
      */

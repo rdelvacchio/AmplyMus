@@ -2,7 +2,7 @@
 <html lang="it" xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout/base :: layout(~{::title}, ~{::section})}">
 <head>
-    <title th:text="|${profilo.utente.username} · AmplyMus|">Profilo · AmplyMus</title>
+    <title th:text="${profilo.utente.username} + ' - AmplyMus'">Profilo - AmplyMus</title>
 </head>
 <body>
 <section th:with="u=${profilo.utente}">
@@ -23,13 +23,14 @@
             <a th:if="${profilo.profiloProprio}" class="button button-secondary" th:href="@{/account/modifica}"><i class="bi bi-pencil"></i> Modifica profilo</a>
             <a th:if="${profilo.profiloProprio and !u.verificato}" class="button button-primary" th:href="@{/verifica}"><i class="bi bi-patch-check"></i> Richiedi verifica</a>
             <!-- Segui / smetti -->
-            <form th:if="${!profilo.profiloProprio and usernameCorrente != null}" method="post"
-                  th:action="${profilo.seguitoDaUtenteCorrente} ? @{/profilo/{u}/smetti(u=${u.username})} : @{/profilo/{u}/segui(u=${u.username})}">
-                <button th:class="${profilo.seguitoDaUtenteCorrente} ? 'button button-secondary' : 'button button-primary'" type="submit">
-                    <i th:class="${profilo.seguitoDaUtenteCorrente} ? 'bi bi-person-check' : 'bi bi-person-plus'"></i>
-                    <th:block th:text="${profilo.seguitoDaUtenteCorrente} ? 'Segui già' : 'Segui'">Segui</th:block>
-                </button>
-            </form>
+            <th:block th:if="${!profilo.profiloProprio and usernameCorrente != null}">
+                <form th:if="${profilo.seguitoDaUtenteCorrente}" method="post" th:action="@{/profilo/{u}/smetti(u=${u.username})}">
+                    <button class="button button-secondary" type="submit"><i class="bi bi-person-check"></i> Segui già</button>
+                </form>
+                <form th:unless="${profilo.seguitoDaUtenteCorrente}" method="post" th:action="@{/profilo/{u}/segui(u=${u.username})}">
+                    <button class="button button-primary" type="submit"><i class="bi bi-person-plus"></i> Segui</button>
+                </form>
+            </th:block>
         </div>
     </div>
 
@@ -43,7 +44,7 @@
     <!-- SCHEDE (Bootstrap tab) -->
     <ul class="tabs nav" role="tablist">
         <li role="presentation"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-recensioni" type="button" role="tab">Recensioni</button></li>
-        <li role="presentation" th:if="${u.verificato}"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#liste" type="button" role="tab">Liste a tema</button></li>
+        <li role="presentation" th:if="${u.verificato}"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#playlist" type="button" role="tab">Playlist</button></li>
         <li role="presentation" th:if="${u.verificato}"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-preferiti" type="button" role="tab">Preferiti</button></li>
     </ul>
 
@@ -57,19 +58,19 @@
             </div>
         </div>
 
-        <!-- Liste a tema -->
-        <div class="tab-pane fade" id="liste" role="tabpanel" th:if="${u.verificato}">
+        <!-- Playlist -->
+        <div class="tab-pane fade" id="playlist" role="tabpanel" th:if="${u.verificato}">
             <div class="panel">
-                <h2 class="panel-title"><i class="bi bi-music-note-list"></i> Liste a tema
-                    <a th:if="${profilo.profiloProprio}" class="button button-primary button-small ms-auto" th:href="@{/playlist/nuova}"><i class="bi bi-plus-lg"></i> Nuova lista</a>
+                <h2 class="panel-title"><i class="bi bi-music-note-list"></i> Playlist
+                    <a th:if="${profilo.profiloProprio}" class="button button-primary button-small ms-auto" th:href="@{/playlist/nuova}"><i class="bi bi-plus-lg"></i> Nuova playlist</a>
                 </h2>
-                <p class="muted mb-0" th:if="${#lists.isEmpty(playlist)}">Nessuna lista.</p>
+                <p class="muted mb-0" th:if="${#lists.isEmpty(playlist)}">Nessuna playlist.</p>
                 <ul class="list-rows">
                     <li th:each="p : ${playlist}">
                         <span class="icon-box"><i class="bi bi-music-note-beamed"></i></span>
                         <div class="grow">
-                            <strong th:text="${p.titolo}">Lista</strong>
-                            <small th:text="${p.numeroBrani == 1} ? '1 brano' : |${p.numeroBrani} brani|">0 brani</small>
+                            <strong th:text="${p.titolo}">Playlist</strong>
+                            <small th:text="${p.numeroBrani == 1} ? '1 brano' : (${p.numeroBrani} + ' brani')">0 brani</small>
                         </div>
                         <a class="button button-secondary button-small" th:href="@{/playlist/{id}(id=${p.id})}">Apri</a>
                     </li>

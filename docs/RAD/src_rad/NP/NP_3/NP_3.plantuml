@@ -22,9 +22,9 @@ rectangle "Brano" as Bra
 rectangle "Scrivi / Modifica\nrecensione" as Rec
 rectangle "Modifica profilo" as ModP
 rectangle "Statistiche" as Stat
-rectangle "Le mie liste" as Liste
-rectangle "Crea lista" as Crea
-rectangle "Dettaglio / Modifica\nlista" as DetL
+rectangle "Le mie playlist" as Playlist
+rectangle "Crea playlist" as Crea
+rectangle "Dettaglio / Modifica\nplaylist" as DetP
 rectangle "Preferiti" as Pref
 
 S --> Home
@@ -43,10 +43,10 @@ Bra <--> Rec
 Prof <--> ModP
 
 Prof <--> Stat
-Prof <--> Liste
+Prof <--> Playlist
 Prof <--> Pref
-Liste <--> Crea
-Liste <--> DetL
-DetL <--> Ris
+Playlist <--> Crea
+Playlist <--> DetP
+DetP <--> Ris
 
 @enduml

@@ -13,7 +13,7 @@
             <i th:each="i : ${#numbers.sequence(1, 5)}"
                th:class="${i <= media + 0.25} ? 'bi bi-star-fill' : (${i - 0.75 <= media} ? 'bi bi-star-half' : 'bi bi-star')"></i>
         </div>
-        <p class="muted small mb-0 mt-1" th:text="${#lists.size(recensioni) == 1} ? 'Basata su 1 recensione' : |Basata su ${#lists.size(recensioni)} recensioni|">Basata su N recensioni</p>
+        <p class="muted small mb-0 mt-1" th:text="${#lists.size(recensioni) == 1} ? 'Basata su 1 recensione' : ('Basata su ' + ${#lists.size(recensioni)} + ' recensioni')">Basata su N recensioni</p>
     </th:block>
     <p class="muted mb-0 mt-2" th:if="${#lists.isEmpty(recensioni)}">Ancora nessun voto.<br>Sii il primo!</p>
 </div>

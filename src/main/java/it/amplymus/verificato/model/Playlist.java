@@ -7,7 +7,7 @@ import jakarta.persistence.*;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Entity Playlist: nelle pagine si chiama "lista a tema". */
+/** Entity Playlist: raccolta ordinata di brani creata da un utente verificato. */
 @Entity
 @Table(name = "playlist")
 public class Playlist {

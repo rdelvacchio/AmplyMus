@@ -2,7 +2,7 @@
 <html lang="it" xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout/base :: layout(~{::title}, ~{::section})}">
 <head>
-    <title>AmplyMus · La musica parla di te</title>
+    <title>AmplyMus - La musica parla di te</title>
 </head>
 <body>
 <section>
@@ -31,7 +31,7 @@
             </div>
             <span class="floating-note note-one"><i class="bi bi-headphones"></i></span>
             <span class="floating-note note-two"><i class="bi bi-heart-fill"></i></span>
-            <div class="art-caption"><span>ASCOLTA</span>·<span>RECENSISCI</span>·<span>SCOPRI</span></div>
+            <div class="art-caption"><span>ASCOLTA</span>-<span>RECENSISCI</span>-<span>SCOPRI</span></div>
         </div>
     </div>
 
@@ -94,11 +94,10 @@
         <span class="cta-icon"><i class="bi bi-patch-check"></i></span>
         <div>
             <h2>Diventa un utente verificato</h2>
-            <p>Badge sul profilo, statistiche, liste a tema e una sezione Preferiti tutta tua.</p>
+            <p>Badge sul profilo, statistiche, playlist e una sezione Preferiti tutta tua.</p>
         </div>
-        <a class="button button-primary" th:href="${usernameCorrente == null} ? @{/registrazione} : @{/verifica}">
-            <th:block th:text="${usernameCorrente == null} ? 'Registrati' : 'Richiedi la verifica'">Registrati</th:block>
-        </a>
+        <a th:if="${usernameCorrente == null}" class="button button-primary" th:href="@{/registrazione}">Registrati</a>
+        <a th:unless="${usernameCorrente == null}" class="button button-primary" th:href="@{/verifica}">Richiedi la verifica</a>
     </div>
 </section>
 </body>

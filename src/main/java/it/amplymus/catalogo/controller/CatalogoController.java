@@ -36,7 +36,8 @@ public class CatalogoController {
 
     /**
      * Ricerca con filtro: tipo=musica (artisti, album, brani) oppure tipo=utenti.
-     * Se la ricerca e' stata inviata vuota, la pagina chiede di scrivere almeno un carattere.
+     * Se la ricerca e' stata inviata vuota (o con soli spazi), la pagina chiede di scrivere almeno un carattere;
+     * oltre i 100 caratteri non si cerca e la pagina lo segnala.
      */
     @GetMapping("/ricerca")
     public String ricerca(@RequestParam(name = "q", required = false) String q,
@@ -46,8 +47,11 @@ public class CatalogoController {
         model.addAttribute("paginaAttiva", "esplora");
         model.addAttribute("q", testo);
         model.addAttribute("tipoRicerca", tipoRicerca);
-        model.addAttribute("ricercaVuota", q != null && testo.isEmpty());
-        if (!testo.isEmpty()) {
+        boolean vuota = q != null && testo.isEmpty();
+        boolean troppoLunga = testo.length() > CatalogoService.RICERCA_MAX;
+        model.addAttribute("ricercaVuota", vuota);
+        model.addAttribute("ricercaTroppoLunga", troppoLunga);
+        if (!testo.isEmpty() && !troppoLunga) {
             if (tipoRicerca.equals("utenti")) {
                 model.addAttribute("utenti", catalogoService.ricercaUtenti(testo));
             } else {

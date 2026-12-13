@@ -34,7 +34,7 @@ document.addEventListener("DOMContentLoaded", () => {
     player.addEventListener("ended", () => icona(bottoneAttivo, "bi bi-play-circle"));
 });
 
-// Profilo: se l'indirizzo finisce con #liste (o un altro id di scheda), apre quella scheda Bootstrap
+// Profilo: se l'indirizzo finisce con #playlist (o un altro id di scheda), apre quella scheda Bootstrap
 document.addEventListener("DOMContentLoaded", () => {
     if (!location.hash) return;
     const bottone = document.querySelector(`[data-bs-toggle="tab"][data-bs-target="${location.hash}"]`);

@@ -2,7 +2,7 @@
 <html lang="it" xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout/base :: layout(~{::title}, ~{::section})}">
 <head>
-    <title>Richieste di verifica · Area riservata · AmplyMus</title>
+    <title>Richieste di verifica - Area riservata - AmplyMus</title>
 </head>
 <body>
 <section>
@@ -12,7 +12,7 @@
         <div>
             <div class="page-header">
                 <h1>Richieste di verifica</h1>
-                <p>Richieste in attesa. Approvando, l'utente ottiene badge, statistiche, liste e preferiti.</p>
+                <p>Richieste in attesa. Approvando, l'utente ottiene badge, statistiche, playlist e preferiti.</p>
             </div>
 
             <div class="panel">
@@ -29,11 +29,11 @@
                     <blockquote th:text="${r.motivazione}">Motivazione</blockquote>
                     <div class="report-actions">
                         <form method="post" th:action="@{/admin/richieste/{id}/approva(id=${r.id})}"
-                              th:attr="data-conferma=|Approvare la richiesta di ${r.username}? Diventerà un utente verificato.|">
+                              th:data-conferma="'Approvare la richiesta di ' + ${r.username} + '? Diventerà un utente verificato.'">
                             <button class="button button-primary button-small" type="submit"><i class="bi bi-check-lg"></i> Approva</button>
                         </form>
                         <form method="post" th:action="@{/admin/richieste/{id}/rifiuta(id=${r.id})}"
-                              th:attr="data-conferma=|Rifiutare la richiesta di ${r.username}? La richiesta verrà eliminata.|">
+                              th:data-conferma="'Rifiutare la richiesta di ' + ${r.username} + '? La richiesta verrà eliminata.'">
                             <button class="button button-danger button-small" type="submit"><i class="bi bi-x-lg"></i> Rifiuta</button>
                         </form>
                     </div>

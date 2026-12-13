@@ -2,7 +2,7 @@
 <html lang="it" xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout/base :: layout(~{::title}, ~{::section})}">
 <head>
-    <title>Segnalazioni · Area riservata · AmplyMus</title>
+    <title>Segnalazioni - Area riservata - AmplyMus</title>
 </head>
 <body>
 <section>
@@ -25,7 +25,7 @@
                         <span class="content-type" th:text="${s.tipoContenuto == 'RECENSIONE'} ? 'Recensione' : 'Commento'">Recensione</span>
                         <strong th:text="${s.motivo}">Motivo</strong>
                         <span class="report-meta ms-auto"
-                              th:text="|segnalata da ${s.autoreSegnalazione} · ${#temporals.format(s.data, 'd MMM, HH:mm')}|">da utente</span>
+                              th:text="'segnalata da ' + ${s.autoreSegnalazione} + ' - ' + ${#temporals.format(s.data, 'd MMM, HH:mm')}">da utente</span>
                     </div>
                     <blockquote>
                         <span th:text="${s.testoContenuto}">Testo segnalato</span>
@@ -34,7 +34,10 @@
                     <div class="report-actions">
                         <a class="button button-ghost button-small"
                            th:href="@{/recensione/{id}(id=${s.idRecensione})}" target="_blank"><i class="bi bi-box-arrow-up-right"></i> Apri</a>
-                        <form method="post" th:action="${s.tipoContenuto == 'RECENSIONE'} ? @{/admin/recensioni/{id}/rimuovi(id=${s.idContenuto})} : @{/admin/commenti/{id}/rimuovi(id=${s.idContenuto})}">
+                        <form th:if="${s.tipoContenuto == 'RECENSIONE'}" method="post" th:action="@{/admin/recensioni/{id}/rimuovi(id=${s.idContenuto})}">
+                            <button class="button button-danger button-small" type="submit"><i class="bi bi-trash"></i> Rimuovi contenuto</button>
+                        </form>
+                        <form th:unless="${s.tipoContenuto == 'RECENSIONE'}" method="post" th:action="@{/admin/commenti/{id}/rimuovi(id=${s.idContenuto})}">
                             <button class="button button-danger button-small" type="submit"><i class="bi bi-trash"></i> Rimuovi contenuto</button>
                         </form>
                         <form method="post" th:action="@{/admin/utenti/{u}/rimuovi(u=${s.autoreContenuto})}">

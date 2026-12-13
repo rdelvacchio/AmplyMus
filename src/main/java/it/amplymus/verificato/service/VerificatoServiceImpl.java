@@ -137,7 +137,7 @@ public class VerificatoServiceImpl implements VerificatoService {
     @Transactional(readOnly = true)
     public PlaylistDto trovaPlaylist(Long idPlaylist) {
         Playlist p = playlistDAO.findById(idPlaylist)
-                .orElseThrow(() -> new RisorsaNonTrovataException("Lista non trovata"));
+                .orElseThrow(() -> new RisorsaNonTrovataException("Playlist non trovata"));
         List<ContenutoDto> brani = p.getBrani().stream().map(catalogoService::descriviContenuto).toList();
         return new PlaylistDto(p.getId(), p.getTitolo(), p.getAutore().getUsername(), brani.size(), brani);
     }
@@ -221,9 +221,9 @@ public class VerificatoServiceImpl implements VerificatoService {
     private Playlist playlistDi(String username, Long idPlaylist) {
         Utente u = verificato(username);
         Playlist p = playlistDAO.findById(idPlaylist)
-                .orElseThrow(() -> new RisorsaNonTrovataException("Lista non trovata"));
+                .orElseThrow(() -> new RisorsaNonTrovataException("Playlist non trovata"));
         if (!p.getAutore().getId().equals(u.getId())) {
-            throw new OperazioneNonConsentitaException("Puoi modificare solo le tue liste.");
+            throw new OperazioneNonConsentitaException("Puoi modificare solo le tue playlist.");
         }
         return p;
     }

@@ -2,7 +2,7 @@
 <html lang="it" xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout/base :: layout(~{::title}, ~{::section})}">
 <head>
-    <title th:text="|${recensione.titolo} · AmplyMus|">Recensione · AmplyMus</title>
+    <title th:text="${recensione.titolo} + ' - AmplyMus'">Recensione - AmplyMus</title>
 </head>
 <body>
 <section th:with="r=${recensione}, mia=${usernameCorrente != null and usernameCorrente == recensione.autoreUsername}">

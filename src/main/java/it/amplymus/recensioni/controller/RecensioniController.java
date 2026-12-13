@@ -72,6 +72,7 @@ public class RecensioniController {
     private String paginaScrivi(TipoContenuto tipo, String idApi, Model model) {
         model.addAttribute("tipo", tipo.name().toLowerCase());
         model.addAttribute("contenutoRecensito", catalogoService.descriviContenuto(tipo, idApi));   // "contenuto" e' gia' il nome di un parametro del layout
+        model.addAttribute("azioneRecensione", "/" + tipo.name().toLowerCase() + "/" + idApi + "/recensione");
         return "recensioni/scrivi";
     }
 
@@ -100,6 +101,7 @@ public class RecensioniController {
             model.addAttribute("recensioneForm", form);
         }
         model.addAttribute("recensione", r);
+        model.addAttribute("azioneRecensione", "/recensione/" + id + "/modifica");
         return "recensioni/modifica";
     }
 
@@ -108,6 +110,7 @@ public class RecensioniController {
                                 BindingResult errori, Authentication auth, Model model, RedirectAttributes redirect) {
         if (errori.hasErrors()) {
             model.addAttribute("recensione", recensioniService.trovaPerId(id, auth.getName()));
+            model.addAttribute("azioneRecensione", "/recensione/" + id + "/modifica");
             return "recensioni/modifica";
         }
         recensioniService.modificaRecensione(auth.getName(), id, form);

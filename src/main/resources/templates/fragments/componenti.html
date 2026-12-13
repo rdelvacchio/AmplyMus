@@ -7,11 +7,11 @@
 
 <!-- Avatar: iniziali dell'username, colore fisso per ogni username (rose / blue / violet) -->
 <span th:fragment="avatar(username)"
-      th:class="|avatar avatar-${ {'rose','blue','violet'}[(username.hashCode() % 3 + 3) % 3] }|"
+      th:class="${(username.hashCode() % 3 + 3) % 3 == 0} ? 'avatar avatar-rose' : (${(username.hashCode() % 3 + 3) % 3 == 1} ? 'avatar avatar-blue' : 'avatar avatar-violet')"
       th:text="${#strings.toUpperCase(#strings.substring(username, 0, 2))}" aria-hidden="true">LM</span>
 
 <!-- Stelle della valutazione (1-5) -->
-<span th:fragment="stelle(valutazione)" class="stars" th:attr="aria-label=|${valutazione} stelle su 5|">
+<span th:fragment="stelle(valutazione)" class="stars" th:aria-label="${valutazione} + ' stelle su 5'">
     <i th:each="i : ${#numbers.sequence(1, 5)}" th:class="${i <= valutazione} ? 'bi bi-star-fill' : 'bi bi-star'"></i>
 </span>
 
@@ -34,7 +34,7 @@
 <article th:fragment="cardRecensione(r)" class="review-card">
     <a class="review-cover cover-lilac" th:href="@{${r.contenuto.percorso()}}">
         <img th:if="${r.contenuto.immagineUrl != null}" th:src="${r.contenuto.immagineUrl}"
-             th:alt="|Copertina di ${r.contenuto.titolo}|" loading="lazy">
+             th:alt="'Copertina di ' + ${r.contenuto.titolo}" loading="lazy">
         <span th:if="${r.contenuto.immagineUrl == null}" class="cover-title" th:text="${r.contenuto.titolo}">Titolo</span>
     </a>
     <div class="review-content">
@@ -44,7 +44,7 @@
         </div>
         <p class="review-subject">
             <a th:href="@{${r.contenuto.percorso()}}" th:text="${r.contenuto.titolo}">Titolo</a>
-            <th:block th:if="${r.contenuto.nomeArtista != null}" th:text="| · ${r.contenuto.nomeArtista}|"> · Artista</th:block>
+            <th:block th:if="${r.contenuto.nomeArtista != null}" th:text="' - ' + ${r.contenuto.nomeArtista}"> - Artista</th:block>
         </p>
         <h3><a class="link-plain" th:href="@{/recensione/{id}(id=${r.id})}" th:text="${r.titolo}">Titolo recensione</a></h3>
         <p class="review-text" th:text="${r.testo}">Testo</p>
@@ -77,21 +77,24 @@
 
 <!-- Azioni su una recensione: like, commenti, segnala -->
 <div th:fragment="azioniRecensione(r)" class="review-actions">
-    <form th:if="${usernameCorrente != null}" method="post"
-          th:action="${r.likeDaUtenteCorrente} ? @{/recensione/{id}/unlike(id=${r.id})} : @{/recensione/{id}/like(id=${r.id})}">
+    <form th:if="${usernameCorrente != null and r.likeDaUtenteCorrente}" method="post" th:action="@{/recensione/{id}/unlike(id=${r.id})}">
         <button class="button button-ghost button-small" type="submit">
-            <i th:class="${r.likeDaUtenteCorrente} ? 'bi bi-heart-fill' : 'bi bi-heart'"></i>
-            Mi piace (<th:block th:text="${r.numeroLike}">0</th:block>)
+            <i class="bi bi-heart-fill"></i> Mi piace (<th:block th:text="${r.numeroLike}">0</th:block>)
+        </button>
+    </form>
+    <form th:if="${usernameCorrente != null and !r.likeDaUtenteCorrente}" method="post" th:action="@{/recensione/{id}/like(id=${r.id})}">
+        <button class="button button-ghost button-small" type="submit">
+            <i class="bi bi-heart"></i> Mi piace (<th:block th:text="${r.numeroLike}">0</th:block>)
         </button>
     </form>
     <span th:if="${usernameCorrente == null}" class="button button-ghost button-small">
         <i class="bi bi-heart"></i> <th:block th:text="${r.numeroLike}">0</th:block>
     </span>
-    <a class="button button-ghost button-small" th:href="@{/recensione/{id}(id=${r.id})} + '#commenti'">
+    <a class="button button-ghost button-small" th:href="@{/recensione/{id}#commenti(id=${r.id})}">
         <i class="bi bi-chat"></i> Commenti (<th:block th:text="${r.numeroCommenti}">0</th:block>)
     </a>
     <a th:if="${usernameCorrente != null and usernameCorrente != r.autoreUsername}" class="button button-ghost button-small ms-auto"
-       th:href="@{/recensione/{id}(id=${r.id})} + '#segnala'"><i class="bi bi-flag"></i> Segnala</a>
+       th:href="@{/recensione/{id}#segnala(id=${r.id})}"><i class="bi bi-flag"></i> Segnala</a>
 </div>
 
 <!-- Barra di ricerca (header e pagina Ricerca): filtro Musica / Utenti + testo + pulsante Cerca.
@@ -106,11 +109,11 @@
     <button class="search-submit" type="submit">Cerca</button>
 </form>
 
-<!-- Form scrivi / modifica recensione. Usa ${recensioneForm} dal model. -->
-<form th:fragment="formRecensione(azione, testoBottone)" th:action="${azione}" th:object="${recensioneForm}" method="post" novalidate>
+<!-- Form scrivi / modifica recensione. Usa ${recensioneForm} e ${azioneRecensione} dal model. -->
+<form th:fragment="formRecensione(testoBottone)" th:action="@{${azioneRecensione}}" th:object="${recensioneForm}" method="post" novalidate>
     <div class="mb-3">
         <label class="form-label" for="titolo">Titolo</label>
-        <input class="form-control" id="titolo" th:field="*{titolo}" maxlength="100"
+        <input class="form-control" id="titolo" th:field="*{titolo}"
                th:classappend="${#fields.hasErrors('titolo')} ? 'is-invalid'" placeholder="Es. Un album straordinario">
         <div class="invalid-feedback" th:errors="*{titolo}">Errore</div>
     </div>
@@ -119,15 +122,15 @@
         <!-- Stelle cliccabili: radio in ordine 5..1, vedi .star-picker in stile.css -->
         <div class="star-picker">
             <th:block th:each="i : ${#numbers.sequence(5, 1, -1)}">
-                <input type="radio" th:id="|stella${i}|" th:field="*{valutazione}" th:value="${i}">
-                <label th:for="|stella${i}|" th:title="|${i} su 5|"><i class="bi bi-star-fill"></i></label>
+                <input type="radio" th:id="'stella' + ${i}" th:field="*{valutazione}" th:value="${i}">
+                <label th:for="'stella' + ${i}" th:title="${i} + ' su 5'"><i class="bi bi-star-fill"></i></label>
             </th:block>
         </div>
         <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('valutazione')}">Scegli da 1 a 5 stelle</div>
     </div>
     <div class="mb-3">
         <label class="form-label" for="testo">Testo</label>
-        <textarea class="form-control" id="testo" rows="5" th:field="*{testo}" maxlength="2000"
+        <textarea class="form-control" id="testo" rows="5" th:field="*{testo}"
                   th:classappend="${#fields.hasErrors('testo')} ? 'is-invalid'" placeholder="Condividi la tua opinione..."></textarea>
         <div class="invalid-feedback" th:errors="*{testo}">Errore</div>
     </div>
@@ -136,7 +139,7 @@
 
 <!-- Messaggio "vuoto" generico -->
 <div th:fragment="vuoto(icona, titolo, testo)" class="empty-following">
-    <span class="empty-icon"><i th:class="|bi ${icona}|"></i></span>
+    <span class="empty-icon"><i th:class="'bi ' + ${icona}"></i></span>
     <div>
         <h3 th:text="${titolo}">Titolo</h3>
         <p th:text="${testo}">Testo</p>
