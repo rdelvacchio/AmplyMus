@@ -108,18 +108,6 @@
 			<scope>test</scope>
 		</dependency>
 
-		<!-- Flyway support for PostgreSQL -->
-<dependency>
-    <groupId>org.flywaydb</groupId>
-    <artifactId>flyway-database-postgresql</artifactId>
-</dependency>
-
-<!-- Thymeleaf + Spring Security integration (sec:authorize) -->
-<dependency>
-    <groupId>org.thymeleaf.extras</groupId>
-    <artifactId>thymeleaf-extras-springsecurity6</artifactId>
-</dependency>
-
 <!-- Bootstrap 5.3 & Icons (WebJars - no Node/CDN required) -->
 <dependency>
     <groupId>org.webjars</groupId>
