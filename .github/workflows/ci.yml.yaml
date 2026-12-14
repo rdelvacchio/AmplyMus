@@ -1,0 +1,32 @@
+name: Spring Boot CI
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. Scarica il codice dal repository
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # 2. Configura Java (modifica '21' con la tua versione, es. 17) e abilita la cache di Maven
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: maven
+
+      # 3. Assicura che il Maven Wrapper abbia i permessi di esecuzione su Linux
+      - name: Grant execute permission for mvnw
+        run: chmod +x mvnw
+
+      # 4. Compila ed esegue i test (se non ce ne sono, non fallisce)
+      - name: Build and Test with Maven
+        run: ./mvnw -B verify -DfailIfNoTests=false
