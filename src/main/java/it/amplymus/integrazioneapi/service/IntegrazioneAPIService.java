@@ -1,4 +1,4 @@
-package it.amplymus.integrazioneapi;
+package it.amplymus.integrazioneapi.service;
 
 import it.amplymus.integrazioneapi.dto.AlbumDto;
 import it.amplymus.integrazioneapi.dto.ArtistaDto;

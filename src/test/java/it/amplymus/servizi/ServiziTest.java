@@ -4,7 +4,7 @@ import it.amplymus.account.dto.RegistrazioneForm;
 import it.amplymus.account.service.AccountService;
 import it.amplymus.common.enums.TipoContenuto;
 import it.amplymus.common.exception.OperazioneNonConsentitaException;
-import it.amplymus.integrazioneapi.IntegrazioneAPIService;
+import it.amplymus.integrazioneapi.service.IntegrazioneAPIService;
 import it.amplymus.integrazioneapi.dto.AlbumDto;
 import it.amplymus.integrazioneapi.dto.BranoDto;
 import it.amplymus.moderazione.service.ModerazioneService;
