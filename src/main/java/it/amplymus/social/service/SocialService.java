@@ -7,6 +7,7 @@ import it.amplymus.social.dto.SegnalazioneDto;
 import it.amplymus.social.dto.SegnalazioneForm;
 
 import java.util.List;
+import java.util.Set;
 
 /** Interazioni tra utenti: profili, home, like, commenti, follow e segnalazioni. */
 public interface SocialService {
@@ -19,6 +20,9 @@ public interface SocialService {
 
     /** Sezione "Seguiti": ultime recensioni degli utenti seguiti. Lista vuota = invito a seguire qualcuno. */
     List<RecensioneDto> consultaSeguiti(String username, int pagina);
+
+    /** Username delle persone seguite (per il pulsante Segui nella sezione "Scopri"). Vuoto se visitatore. */
+    Set<String> usernameSeguiti(String username);
 
     /** Like (una sola volta per recensione; un secondo like non cambia niente). */
     void aggiungiLike(String username, Long idRecensione);

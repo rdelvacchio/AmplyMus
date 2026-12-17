@@ -13,10 +13,10 @@ VER --|> REG
 rectangle "Gestione Verificato (GVE)" {
   usecase "UC_GVE_1\nRichiesta di verifica" as UC1
   usecase "UC_GVE_2\nConsultazione statistiche\ndel profilo" as UC2
-  usecase "UC_GVE_3\nCreazione lista" as UC3
-  usecase "UC_GVE_4\nModifica o eliminazione lista" as UC4
+  usecase "UC_GVE_3\nCreazione playlist" as UC3
+  usecase "UC_GVE_4\nModifica o eliminazione playlist" as UC4
   usecase "UC_GVE_5\nGestione preferiti" as UC5
-  usecase "UC_GVE_6\nConsultazione liste\ne preferiti" as UC6
+  usecase "UC_GVE_6\nConsultazione playlist\ne preferiti" as UC6
 }
 
 REG --- UC1

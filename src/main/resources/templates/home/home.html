@@ -84,7 +84,7 @@
 
         <div th:replace="${#lists.isEmpty(scopri)} ? ~{fragments/componenti :: vuoto('bi-music-note-beamed', 'Ancora nessuna recensione', 'Scrivi la prima!')} : ~{}"></div>
 
-        <div class="review-grid">
+        <div class="review-grid" th:with="conSegui=true">
             <th:block th:each="r : ${scopri}"><article th:replace="~{fragments/componenti :: cardRecensione(${r})}"></article></th:block>
         </div>
     </div>

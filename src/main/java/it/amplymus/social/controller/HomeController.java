@@ -26,6 +26,7 @@ public class HomeController {
         model.addAttribute("scopri", socialService.consultaScopri(RECENSIONI_SCOPRI, usernameCorrente));
         if (usernameCorrente != null) {
             model.addAttribute("seguiti", socialService.consultaSeguiti(usernameCorrente, 0));
+            model.addAttribute("seguitiScopri", socialService.usernameSeguiti(usernameCorrente));
         }
         return "home/home";
     }

@@ -108,4 +108,24 @@ class ModerazioneServiceImplUnitTest {
         assertThrows(OperazioneNonConsentitaException.class, () -> moderazione.rimuoviUtente("admin"));
         verify(accountService, never()).eliminaAccount(anyString());
     }
+
+    @Test
+    @DisplayName("Rimozione di recensione, commento e segnalazione: delegate al service giusto")
+    void rimozioni() {
+        moderazione.rimuoviRecensione(10L);
+        moderazione.rimuoviCommento(50L);
+        moderazione.rimuoviSegnalazione(1L);
+
+        verify(recensioniService).rimuoviRecensione(10L);
+        verify(socialService).rimuoviCommento(50L);
+        verify(socialService).rimuoviSegnalazione(1L);
+    }
+
+    @Test
+    @DisplayName("Elenco segnalazioni: preso da SocialService")
+    void segnalazioni() {
+        when(socialService.elencoSegnalazioni()).thenReturn(List.of());
+
+        assertTrue(moderazione.consultaSegnalazioni().isEmpty());
+    }
 }

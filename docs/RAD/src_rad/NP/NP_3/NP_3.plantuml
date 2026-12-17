@@ -21,7 +21,6 @@ rectangle "Album" as Alb
 rectangle "Brano" as Bra
 rectangle "Scrivi / Modifica\nrecensione" as Rec
 rectangle "Modifica profilo" as ModP
-rectangle "Statistiche" as Stat
 rectangle "Le mie playlist" as Playlist
 rectangle "Crea playlist" as Crea
 rectangle "Dettaglio / Modifica\nplaylist" as DetP
@@ -42,7 +41,6 @@ Alb <--> Rec
 Bra <--> Rec
 Prof <--> ModP
 
-Prof <--> Stat
 Prof <--> Playlist
 Prof <--> Pref
 Playlist <--> Crea

@@ -10,7 +10,7 @@ skinparam state {
 
 [*] --> ControlloCampo : avvia ricerca
 
-ControlloCampo --> CampoVuoto : [vuoto]
+ControlloCampo --> CampoErrato : [errato]
 ControlloCampo --> ContenutiRicevuti : [contenuti musicali]
 ControlloCampo --> UtentiRicevuti : [utenti]
 
@@ -21,7 +21,7 @@ ContenutiRicevuti --> ServizioNonDisponibile : [apiNonDisponibile]
 UtentiRicevuti --> NessunRisultato : [nessuno]
 UtentiRicevuti --> RisultatiMostrati : [presenti]
 
-CampoVuoto --> [*] : destroy
+CampoErrato --> [*] : destroy
 ServizioNonDisponibile --> [*] : destroy
 NessunRisultato --> [*] : destroy
 RisultatiMostrati --> [*] : destroy
