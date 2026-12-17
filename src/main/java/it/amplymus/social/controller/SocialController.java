@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 /** Like, commenti, segnalazioni e follow. Tutti POST e tutti con login. */
@@ -97,20 +98,27 @@ public class SocialController {
 
     // ------------------------------------------------------------------ follow
 
+    /** Dal profilo si torna al profilo; dalla sezione "Scopri" della home (torna=scopri) si resta in home. */
     @PostMapping("/profilo/{username}/segui")
-    public String segui(@PathVariable String username, Authentication auth, RedirectAttributes redirect) {
+    public String segui(@PathVariable String username, Authentication auth, RedirectAttributes redirect,
+                        @RequestParam(value = "torna", required = false) String torna) {
         try {
             socialService.follow(auth.getName(), username);
         } catch (OperazioneNonConsentitaException e) {
             redirect.addFlashAttribute("messaggio", e.getMessage());
         }
-        return "redirect:/profilo/" + username;
+        return dopoFollow(username, torna);
     }
 
     @PostMapping("/profilo/{username}/smetti")
-    public String smetti(@PathVariable String username, Authentication auth) {
+    public String smetti(@PathVariable String username, Authentication auth,
+                         @RequestParam(value = "torna", required = false) String torna) {
         socialService.unfollow(auth.getName(), username);
-        return "redirect:/profilo/" + username;
+        return dopoFollow(username, torna);
+    }
+
+    private static String dopoFollow(String username, String torna) {
+        return "scopri".equals(torna) ? "redirect:/#scopri" : "redirect:/profilo/" + username;
     }
 
     /** Torna alla pagina di provenienza solo se e' del nostro sito (mai a un indirizzo esterno). */

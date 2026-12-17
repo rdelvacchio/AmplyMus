@@ -19,6 +19,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * Usa solo il DAO del proprio sottosistema (SegnalazioneDAO).
@@ -71,6 +73,15 @@ public class SocialServiceImpl implements SocialService {
     public List<RecensioneDto> consultaSeguiti(String username, int pagina) {
         Utente utente = accountService.trovaEntita(username);
         return recensioniService.recensioniDiAutori(utente.getSeguiti(), pagina, PER_PAGINA, username);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Set<String> usernameSeguiti(String username) {
+        if (username == null) return Set.of();
+        return accountService.trovaEntita(username).getSeguiti().stream()
+                .map(Utente::getUsername)
+                .collect(Collectors.toSet());
     }
 
     // ------------------------------------------------------------------ like

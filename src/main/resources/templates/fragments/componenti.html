@@ -48,7 +48,20 @@
         </p>
         <h3><a class="link-plain" th:href="@{/recensione/{id}(id=${r.id})}" th:text="${r.titolo}">Titolo recensione</a></h3>
         <p class="review-text" th:text="${r.testo}">Testo</p>
-        <a th:replace="~{fragments/componenti :: autore(${r.autoreUsername}, ${r.autoreVerificato}, ${r.data})}"></a>
+        <div class="review-author-row">
+            <a th:replace="~{fragments/componenti :: autore(${r.autoreUsername}, ${r.autoreVerificato}, ${r.data})}"></a>
+            <!-- Segui / smetti: solo nella sezione Scopri (conSegui), con login e non per le proprie recensioni -->
+            <th:block th:if="${conSegui != null and conSegui and usernameCorrente != null and r.autoreUsername != usernameCorrente}">
+                <form th:if="${seguitiScopri.contains(r.autoreUsername)}" method="post" th:action="@{/profilo/{u}/smetti(u=${r.autoreUsername})}">
+                    <input type="hidden" name="torna" value="scopri">
+                    <button class="button button-secondary button-small" type="submit"><i class="bi bi-person-check"></i> Segui già</button>
+                </form>
+                <form th:unless="${seguitiScopri.contains(r.autoreUsername)}" method="post" th:action="@{/profilo/{u}/segui(u=${r.autoreUsername})}">
+                    <input type="hidden" name="torna" value="scopri">
+                    <button class="button button-primary button-small" type="submit"><i class="bi bi-person-plus"></i> Segui</button>
+                </form>
+            </th:block>
+        </div>
         <div class="review-footer">
             <span><i class="bi bi-heart"></i> <th:block th:text="${r.numeroLike}">0</th:block> like</span>
             <span><i class="bi bi-chat"></i> <th:block th:text="${r.numeroCommenti}">0</th:block> commenti</span>

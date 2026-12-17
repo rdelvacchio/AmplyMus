@@ -45,6 +45,13 @@ public class ModerazioneController {
         return "moderazione/richieste";
     }
 
+    @PostMapping("/admin/segnalazioni/{id}/archivia")
+    public String archivia(@PathVariable Long id, RedirectAttributes r) {
+        moderazioneService.rimuoviSegnalazione(id);
+        r.addFlashAttribute("messaggio", "Segnalazione ignorata.");
+        return "redirect:/admin";
+    }
+
     @PostMapping("/admin/recensioni/{id}/rimuovi")
     public String rimuoviRecensione(@PathVariable Long id, RedirectAttributes r) {
         moderazioneService.rimuoviRecensione(id);

@@ -544,3 +544,8 @@ main.page-container { padding-top: 2.2rem; padding-bottom: 4rem; }
 .footer-text { margin: 0; color: #696678; font-size: .86rem; line-height: 1.55; }
 .footer-bottom { padding-top: .9rem; padding-bottom: 1.2rem; border-top: 1px solid #f0eef4; }
 @media (max-width: 767px) { .footer-grid { grid-template-columns: 1fr; gap: 1.2rem; } }
+
+/* Card recensione: autore + pulsante Segui (sezione Scopri della home) */
+.review-author-row { display: flex; align-items: center; gap: .6rem; margin-top: 1rem; }
+.review-author-row .review-author { flex: 1; min-width: 0; margin-top: 0; }
+.review-author-row form { margin: 0; flex-shrink: 0; }

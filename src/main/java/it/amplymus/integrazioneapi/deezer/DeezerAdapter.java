@@ -2,7 +2,7 @@ package it.amplymus.integrazioneapi.deezer;
 
 import it.amplymus.common.exception.RisorsaNonTrovataException;
 import it.amplymus.common.exception.ServizioEsternoNonDisponibileException;
-import it.amplymus.integrazioneapi.service.IntegrazioneAPIService;
+import it.amplymus.integrazioneapi.IntegrazioneAPIService;
 import it.amplymus.integrazioneapi.dto.AlbumDto;
 import it.amplymus.integrazioneapi.dto.ArtistaDto;
 import it.amplymus.integrazioneapi.dto.BranoDto;

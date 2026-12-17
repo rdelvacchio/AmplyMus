@@ -16,10 +16,10 @@ endif
 :Avvia la ricerca;
 
 |Sistema|
-if (Campo compilato?) then ([vuoto])
-  :Mostra un messaggio che invita a inserire testo nel campo di ricerca;
+if (campo rispetta i vincoli?) then ([errato])
+  :Mostra un messaggio che invita a inserire correttamente il testo nel campo di riecerca;
   stop
-else ([compilato])
+else ([corretto])
 endif
 
 if (Filtro scelto?) then ([utenti])

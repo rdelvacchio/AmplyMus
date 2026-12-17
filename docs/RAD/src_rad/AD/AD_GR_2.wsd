@@ -20,21 +20,20 @@ repeat
 
   |Sistema|
   :Controlla la validità dei dati inseriti;
-backward :Mostra messaggio di errore\nindicando i campi non compilati;
+backward :Mostra messaggio di errore indicando \ni campi che non rispettano i vincoli;
 repeat while (Titolo e testo compilati\nAND valutazione tra 1 e 5?) is (No) not (Sì)
 
 :Tenta la pubblicazione della recensione;
 
 if (Salvataggio riuscito?) then (No)
-  :Mostra messaggio di errore\ne invita a ritentare l'operazione;
+  :Mostra messaggio di errore e \ninvita a ritentare l'operazione;
   stop
 else (Sì)
+  if (Utente verificato?) then (No)
   :Mostra la recensione appena pubblicata\nnella pagina dell'elemento recensito;
-  note right
-    Il badge "verificato" compare
-    sulla recensione se l'autore
-    è un utente verificato.
-  end note
+  stop
+  else (Si)
+  :Mostra la recensione con il badge "verificato" \nnella pagina dell'elemento recensito;
   stop
 endif
 @enduml
