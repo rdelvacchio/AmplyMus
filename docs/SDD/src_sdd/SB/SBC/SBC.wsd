@@ -1,22 +1,38 @@
-@startuml
-component "Catalogo" <<subsystem>> #b3e5fc {
-    component CatalogoGUI
-    component CatalogoController
-    component CatalogoService
-    component CatalogoDAO
+@startuml Sottosistema_Catalogo
+skinparam componentStyle uml2
+skinparam nodesep 40
+skinparam ranksep 40
 
-    CatalogoGUI -(0- CatalogoController
-    CatalogoController -(0- CatalogoService
-    CatalogoService -(0- CatalogoDAO
+component "Catalogo" <<subsystem>> #B3E5FC {
+  component "CatalogoGUI" as GUI
+  component "CatalogoController" as Ctrl
+  component "CatalogoService" as Srv
+  component "CatalogoServiceImpl" as Impl
+  component "ArtistaDAO" as ArtDAO
+  component "AlbumDAO" as AlbDAO
+  component "BranoDAO" as BraDAO
+
+  GUI -(0- Ctrl
+  Ctrl -(0- Srv
+  Srv <|.. Impl
+  Impl -(0- ArtDAO
+  Impl -(0- AlbDAO
+  Impl -(0- BraDAO
 }
 
-interface "AccountService" as iAccount
-interface "CatalogoService" as iCatalogo
-interface "IntegrazioneAPIService" as iAPI
-interface "JPA" as iJPA
+interface "CatalogoService" as ICatSrv
+interface "RecensioniService" as IRecSrv
+interface "VerificatoService" as IVerSrv
+interface "AccountService" as IAccSrv
+interface "IntegrazioneAPIService" as IApiSrv
+interface "JPA" as IJPA
 
-CatalogoService -left-( iAccount
-CatalogoService -right- iCatalogo
-CatalogoService --( iAPI
-CatalogoDAO --( iJPA
+Srv -right- ICatSrv
+Ctrl -left-( IRecSrv
+Ctrl -right-( IVerSrv
+Impl -left-( IAccSrv
+Impl -right-( IApiSrv
+ArtDAO -down-( IJPA
+AlbDAO -down-( IJPA
+BraDAO -down-( IJPA
 @enduml

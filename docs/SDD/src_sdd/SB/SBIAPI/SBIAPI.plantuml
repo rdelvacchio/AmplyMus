@@ -9,8 +9,11 @@ interface "ATT_API\n(Deezer REST/HTTPS)" as IATT
 
 component "Integrazione API" <<subsystem>> #B3E5FC {
   component "IntegrazioneAPIService" as Srv
+  component "DeezerAdapter" as Adapter
+
+  Srv <|.. Adapter
 }
 
-IApiSrv )-- Srv
-Srv --( IATT
+IApiSrv -- Srv
+Adapter --( IATT
 @enduml

@@ -7,20 +7,27 @@ component "Recensioni" <<subsystem>> #B3E5FC {
   component "RecensioniGUI" as GUI
   component "RecensioniController" as Ctrl
   component "RecensioniService" as Srv
-  component "RecensioniDAO" as DAO
+  component "RecensioniServiceImpl" as Impl
+  component "RecensioneDAO" as RecDAO
+  component "CommentoDAO" as ComDAO
 
   GUI -(0- Ctrl
   Ctrl -(0- Srv
-  Srv -(0- DAO
+  Srv <|.. Impl
+  Impl -(0- RecDAO
+  Impl -(0- ComDAO
 }
 
 interface "RecensioniService" as IRecSrv
 interface "AccountService" as IAccSrv
 interface "CatalogoService" as ICatSrv
+interface "CatalogoService" as ICatSrvCtrl
 interface "JPA" as IJPA
 
 Srv -right- IRecSrv
-Srv -left-( IAccSrv
-Srv --( ICatSrv
-DAO -down-( IJPA
+Ctrl -left-( ICatSrvCtrl
+Impl -left-( ICatSrv
+Impl -right-( IAccSrv
+RecDAO -down-( IJPA
+ComDAO -down-( IJPA
 @enduml
