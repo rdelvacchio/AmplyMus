@@ -1,102 +1,111 @@
-@startuml
+@startuml facade
 title Class Diagram ODD - Pattern Facade (Sottosistema Catalogo)
-
+ 
 skinparam linetype ortho
 skinparam packageStyle rectangle
 skinparam classAttributeIconSize 0
-
+skinparam ranksep 70
+ 
 package "Client (Application / Presentation Tier)" {
     class CatalogoController {
         - catalogoService : CatalogoService
-        + cerca(query : String, model : Model) : String
-        + mostraSchedaBrano(idApi : String, model : Model) : String
-        + mostraSchedaAlbum(idApi : String, model : Model) : String
-        + mostraSchedaArtista(idApi : String, model : Model) : String
+        + ricerca(q : String, tipo : String, model : Model) : String
+        + artista(idApi : String, ordina : String, auth : Authentication, model : Model) : String
+        + album(idApi : String, ordina : String, auth : Authentication, model : Model) : String
+        + brano(idApi : String, ordina : String, auth : Authentication, model : Model) : String
     }
-
+ 
     class RecensioniServiceImpl {
         - catalogoService : CatalogoService
-        + scriviRecensione(dto : NuovaRecensioneDTO) : Recensione
+        + scriviRecensione(username : String, tipo : TipoContenuto, idApi : String, form : RecensioneForm) : Long
     }
-
+ 
     class VerificatoServiceImpl {
         - catalogoService : CatalogoService
-        + aggiungiPreferito(idUtente : Long, idApi : String, tipo : TipoContenuto) : void
-        + modificaPlaylist(idPlaylist : Long, idApiBrano : String) : void
+        + aggiungiPreferito(username : String, tipo : TipoContenuto, idApi : String) : void
+        + aggiungiBrano(username : String, idPlaylist : Long, idApiBrano : String) : void
     }
 }
-
+ 
 package "Sottosistema Catalogo" {
     interface CatalogoService <<Facade>> {
-        + ricercaContenuti(query : String) : RisultatiRicercaDTO
-        + ricercaUtenti(username : String) : List<UtentePreviewDTO>
-        + consultaInfoArtista(idApi : String) : ArtistaDettaglioDTO
-        + consultaInfoAlbum(idApi : String) : AlbumDettaglioDTO
-        + consultaInfoBrano(idApi : String) : BranoDettaglioDTO
-        + ascoltaAnteprima(idApi : String) : String
+        + ricercaContenuti(titolo : String) : RisultatiRicercaDto
+        + ricercaUtenti(username : String) : List<UtenteDto>
+        + consultaInfoArtista(idApi : String) : ArtistaDto
+        + consultaInfoAlbum(idApi : String) : AlbumDto
+        + consultaInfoBrano(idApi : String) : BranoDto
+        + ascoltaAnteprima(idApiBrano : String) : String
+        + ottieniOCrea(tipo : TipoContenuto, idApi : String) : ContenutoAPI
+        + descriviContenuto(tipo : TipoContenuto, idApi : String) : ContenutoDto
+        + eliminaContenutiInutilizzati() : void
     }
-
+ 
     class CatalogoServiceImpl <<ConcreteFacade>> {
-        - catalogoDAO : CatalogoDAO
-        - integrazioneAPIService : IntegrazioneAPIService
+        - integrazioneAPI : IntegrazioneAPIService
         - accountService : AccountService
-        + ricercaContenuti(query : String) : RisultatiRicercaDTO
-        + ricercaUtenti(username : String) : List<UtentePreviewDTO>
-        + consultaInfoArtista(idApi : String) : ArtistaDettaglioDTO
-        + consultaInfoAlbum(idApi : String) : AlbumDettaglioDTO
-        + consultaInfoBrano(idApi : String) : BranoDettaglioDTO
-        + ascoltaAnteprima(idApi : String) : String
+        - artistaDAO : ArtistaDAO
+        - albumDAO : AlbumDAO
+        - branoDAO : BranoDAO
     }
-
-    interface CatalogoDAO <<Subsystem>> {
-        + existsBranoByIdApi(idApi : String) : boolean
-        + existsAlbumByIdApi(idApi : String) : boolean
-        + existsArtistaByIdApi(idApi : String) : boolean
-        + saveBrano(brano : Brano) : Brano
-        + saveAlbum(album : Album) : Album
-        + saveArtista(artista : Artista) : Artista
+ 
+    interface ArtistaDAO <<Subsystem>> {
+        + findById(id : Long) : Optional<Artista>
+        + save(artista : Artista) : Artista
+        + eliminaInutilizzati() : int
+    }
+ 
+    interface AlbumDAO <<Subsystem>> {
+        + findById(id : Long) : Optional<Album>
+        + save(album : Album) : Album
+        + eliminaInutilizzati() : int
+    }
+ 
+    interface BranoDAO <<Subsystem>> {
+        + findById(id : Long) : Optional<Brano>
+        + save(brano : Brano) : Brano
+        + eliminaInutilizzati() : int
     }
 }
-
+ 
 package "Sottosistema Account" {
     interface AccountService <<Subsystem>> {
-        + cercaUtentiPerUsername(username : String) : List<UtentePreviewDTO>
+        + cercaPerUsername(testo : String) : List<UtenteDto>
     }
 }
-
+ 
 package "Sottosistema Integrazione API" {
     interface IntegrazioneAPIService <<Subsystem / Target>> {
-        + cercaContenuti(query : String) : RisultatiRicercaDTO
-        + recuperaInfoArtista(idApi : String) : ArtistaDettaglioDTO
-        + recuperaInfoAlbum(idApi : String) : AlbumDettaglioDTO
-        + recuperaInfoBrano(idApi : String) : BranoDettaglioDTO
-        + recuperaAnteprima(idApi : String) : String
-        + gestisciIndisponibilita(ex : Exception) : void
+        + cercaContenuti(testo : String) : RisultatiRicercaDto
+        + recuperaInfoArtista(idApi : String) : ArtistaDto
+        + recuperaInfoAlbum(idApi : String) : AlbumDto
+        + recuperaInfoBrano(idApi : String) : BranoDto
+        + recuperaAnteprima(idApiBrano : String) : String
     }
-
+ 
     class DeezerAdapter <<Adapter>> {
-        - restTemplate : RestTemplate
-        - baseUrl : String
-        + cercaContenuti(query : String) : RisultatiRicercaDTO
-        + recuperaInfoArtista(idApi : String) : ArtistaDettaglioDTO
-        + recuperaInfoAlbum(idApi : String) : AlbumDettaglioDTO
-        + recuperaInfoBrano(idApi : String) : BranoDettaglioDTO
-        + recuperaAnteprima(idApi : String) : String
-        + gestisciIndisponibilita(ex : Exception) : void
+        - deezer : RestClient
+        + cercaContenuti(testo : String) : RisultatiRicercaDto
+        + recuperaInfoArtista(idApi : String) : ArtistaDto
+        + recuperaInfoAlbum(idApi : String) : AlbumDto
+        + recuperaInfoBrano(idApi : String) : BranoDto
+        + recuperaAnteprima(idApiBrano : String) : String
     }
 }
-
+ 
 ' Relationships
 CatalogoController --> CatalogoService : uses
 RecensioniServiceImpl --> CatalogoService : uses
 VerificatoServiceImpl --> CatalogoService : uses
-
+ 
 CatalogoService <|.. CatalogoServiceImpl
-
-CatalogoServiceImpl -left-> CatalogoDAO
-CatalogoServiceImpl --> AccountService : - accountService
-CatalogoServiceImpl --> IntegrazioneAPIService : - integrazioneAPIService
-
+ 
+CatalogoServiceImpl --> ArtistaDAO
+CatalogoServiceImpl --> AlbumDAO
+CatalogoServiceImpl --> BranoDAO
+CatalogoServiceImpl --> AccountService : <<@Lazy>>
+CatalogoServiceImpl -right-> IntegrazioneAPIService
+ 
 IntegrazioneAPIService <|.. DeezerAdapter
-
+ 
 @enduml
+ 

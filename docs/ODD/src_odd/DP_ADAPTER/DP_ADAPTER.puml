@@ -28,9 +28,9 @@ package "it.amplymus.integrazioneapi" {
       + recuperaInfoAlbum(idApi : String) : AlbumDto
       + recuperaInfoBrano(idApi : String) : BranoDto
       + recuperaAnteprima(idApiBrano : String) : String
-      - converti(t : DeezerTrack) : BranoDto
-      - converti(a : DeezerArtist) : ArtistaDto
-      - converti(a : DeezerAlbum) : AlbumDto
+      - versoBrano(t : DeezerTrack) : BranoDto
+      - versoArtista(a : DeezerArtist) : ArtistaDto
+      - versoAlbum(a : DeezerAlbum) : AlbumDto
     }
     class DeezerTrack <<record>>
     class DeezerArtist <<record>>
