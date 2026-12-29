@@ -178,7 +178,7 @@ class CatalogoServiceImplUnitTest {
 
     @Test
     @DisplayName("Scheda brano senza generi: i generi vengono presi dall'album")
-    void schedaBranoGeneriDallAlbum() {
+    void generiDaAlbum() {
         when(integrazioneAPI.recuperaInfoBrano("67238735")).thenReturn(brano("6575789", List.of()));
         when(integrazioneAPI.recuperaInfoAlbum("6575789")).thenReturn(album(List.of("Dance", "Elettronica")));
 
@@ -247,7 +247,7 @@ class CatalogoServiceImplUnitTest {
 
     @Test
     @DisplayName("ottieniOCrea: id inesistente sul servizio esterno, niente salvataggio")
-    void ottieniOCreaInesistente() {
+    void creaInesistente() {
         when(branoDAO.findById(999L)).thenReturn(Optional.empty());
         when(integrazioneAPI.recuperaInfoBrano("999")).thenThrow(new RisorsaNonTrovataException("non trovato"));
 

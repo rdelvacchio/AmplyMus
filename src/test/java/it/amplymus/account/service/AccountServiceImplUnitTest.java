@@ -76,7 +76,7 @@ class AccountServiceImplUnitTest {
 
     @Test
     @DisplayName("Password e conferma diverse: errore e nessun salvataggio")
-    void registraConPasswordDiverse() {
+    void passwordDiverse() {
         form.setConfermaPassword("Altra1!xx");
 
         OperazioneNonConsentitaException e = assertThrows(OperazioneNonConsentitaException.class,
@@ -88,7 +88,7 @@ class AccountServiceImplUnitTest {
 
     @Test
     @DisplayName("Username gia' in uso: errore e nessun salvataggio")
-    void registraConUsernameGiaInUso() {
+    void usernameGiaUsato() {
         when(utenteDAO.existsByUsername("mario.rossi")).thenReturn(true);
 
         OperazioneNonConsentitaException e = assertThrows(OperazioneNonConsentitaException.class,
@@ -100,7 +100,7 @@ class AccountServiceImplUnitTest {
 
     @Test
     @DisplayName("Email gia' registrata: errore e nessun salvataggio")
-    void registraConEmailGiaRegistrata() {
+    void emailGiaUsata() {
         when(utenteDAO.existsByUsername("mario.rossi")).thenReturn(false);
         when(utenteDAO.existsByEmail("mario@example.com")).thenReturn(true);
 
@@ -138,7 +138,7 @@ class AccountServiceImplUnitTest {
 
     @Test
     @DisplayName("Modifica profilo: stessa email e password vuota lasciano tutto com'e'")
-    void modificaProfiloSenzaCambi() {
+    void senzaCambi() {
         Utente mario = utente(1, "mario");
         when(utenteDAO.findByUsername("mario")).thenReturn(Optional.of(mario));
 
@@ -152,7 +152,7 @@ class AccountServiceImplUnitTest {
 
     @Test
     @DisplayName("Modifica profilo: password null non viene cambiata")
-    void modificaProfiloPasswordNull() {
+    void passwordNull() {
         Utente mario = utente(1, "mario");
         when(utenteDAO.findByUsername("mario")).thenReturn(Optional.of(mario));
 
@@ -163,7 +163,7 @@ class AccountServiceImplUnitTest {
 
     @Test
     @DisplayName("Modifica profilo: email gia' usata da un altro utente")
-    void modificaProfiloEmailOccupata() {
+    void emailOccupata() {
         Utente mario = utente(1, "mario");
         when(utenteDAO.findByUsername("mario")).thenReturn(Optional.of(mario));
         when(utenteDAO.existsByEmail("giulia@example.com")).thenReturn(true);
@@ -175,7 +175,7 @@ class AccountServiceImplUnitTest {
 
     @Test
     @DisplayName("Modifica profilo: nuova password troppo corta")
-    void modificaProfiloPasswordCorta() {
+    void passwordCorta() {
         Utente mario = utente(1, "mario");
         when(utenteDAO.findByUsername("mario")).thenReturn(Optional.of(mario));
 
@@ -261,7 +261,7 @@ class AccountServiceImplUnitTest {
 
     @Test
     @DisplayName("Imposta verificato su un utente inesistente: errore 'non trovato'")
-    void impostaVerificatoInesistente() {
+    void verificatoInesistente() {
         when(utenteDAO.findById(99L)).thenReturn(Optional.empty());
         assertThrows(RisorsaNonTrovataException.class, () -> service.impostaVerificato(99L, true));
     }

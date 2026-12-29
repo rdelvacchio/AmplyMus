@@ -32,7 +32,7 @@ class AccountServiceImplTest {
     }
 
     @Test
-    void registraSalvaInMinuscoloConPasswordCifrata() {
+    void registraOk() {
         UtenteDto u = accountService.registra(form("  Mario_Rossi ", "Mario@Example.IT"));
 
         assertEquals("mario_rossi", u.username());
@@ -44,7 +44,7 @@ class AccountServiceImplTest {
     }
 
     @Test
-    void usernameOEmailGiaUsatiSonoRifiutati() {
+    void datiGiaUsati() {
         accountService.registra(form("mario", "mario@example.it"));
 
         assertThrows(OperazioneNonConsentitaException.class,
@@ -54,7 +54,7 @@ class AccountServiceImplTest {
     }
 
     @Test
-    void passwordDiverseSonoRifiutate() {
+    void passwordDiverse() {
         RegistrazioneForm f = form("mario", "mario@example.it");
         f.setConfermaPassword("altra-password");
         assertThrows(OperazioneNonConsentitaException.class, () -> accountService.registra(f));

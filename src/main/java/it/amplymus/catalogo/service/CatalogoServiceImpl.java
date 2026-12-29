@@ -43,7 +43,7 @@ public class CatalogoServiceImpl implements CatalogoService {
     /** Titolo/artista/immagine gia' chiesti a Deezer (chiave "ALBUM:6237061"). Titoli e copertine non cambiano. */
     private final Map<String, ContenutoDto> descrizioni = new ConcurrentHashMap<>();
 
-    /** @Lazy su AccountService: AccountServiceImpl usa a sua volta CatalogoService (eliminazione account). */
+    /** {@code @Lazy} su AccountService: AccountServiceImpl usa a sua volta CatalogoService (eliminazione account). */
     public CatalogoServiceImpl(IntegrazioneAPIService integrazioneAPI, @Lazy AccountService accountService,
                                ArtistaDAO artistaDAO, AlbumDAO albumDAO, BranoDAO branoDAO) {
         this.integrazioneAPI = integrazioneAPI;

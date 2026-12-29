@@ -39,7 +39,7 @@ public class UtenteDAOTest {
     }
 
     @Test
-    void usernameDuplicatoRifiutato() {
+    void usernameDuplicato() {
         utenteDAO.saveAndFlush(nuovo("mario"));
         assertThatThrownBy(() -> utenteDAO.saveAndFlush(nuovo("mario")))
                 .isInstanceOf(DataIntegrityViolationException.class);

@@ -90,7 +90,7 @@ class ServiziTest {
     // ------------------------------------------------------------------ recensioni
 
     @Test
-    void scrivoUnaRecensioneEComparenellaScheda() {
+    void scriviEMostra() {
         recensioneDiAnna();
         List<RecensioneDto> lista = recensioniService.consultaRecensioni(TipoContenuto.ALBUM, "6237061", null);
         assertEquals(1, lista.size());
@@ -99,13 +99,13 @@ class ServiziTest {
     }
 
     @Test
-    void unaSolaRecensionePerContenuto() {
+    void unaPerContenuto() {
         recensioneDiAnna();
         assertThrows(OperazioneNonConsentitaException.class, this::recensioneDiAnna);
     }
 
     @Test
-    void soloLAutoreModificaOElimina() {
+    void soloAutore() {
         Long id = recensioneDiAnna();
         assertThrows(OperazioneNonConsentitaException.class, () -> recensioniService.modificaRecensione("bruno", id, recensione(1)));
         assertThrows(OperazioneNonConsentitaException.class, () -> recensioniService.eliminaRecensione("bruno", id));
@@ -116,7 +116,7 @@ class ServiziTest {
     }
 
     @Test
-    void eliminandoLUltimoRiferimentoSparisceAncheIlContenuto() {
+    void contenutoOrfano() {
         rendiVerificato("anna");
         Long id = recensioneDiAnna();
         verificatoService.aggiungiPreferito("anna", TipoContenuto.ALBUM, "6237061");
@@ -130,7 +130,7 @@ class ServiziTest {
     }
 
     @Test
-    void eliminandoUnaPlaylistSparisconoIBraniNonUsati() {
+    void eliminaPlaylistBrani() {
         rendiVerificato("anna");
         PlaylistForm f = new PlaylistForm();
         f.setTitolo("Viaggio");
@@ -142,7 +142,7 @@ class ServiziTest {
     }
 
     @Test
-    void eliminandoLAccountSparisconoISuoiContenuti() {
+    void eliminaAccountContenuti() {
         recensioneDiAnna();
         accountService.eliminaAccount("anna");
         assertFalse(albumDAO.existsById(6237061L));
@@ -201,7 +201,7 @@ class ServiziTest {
     // ------------------------------------------------------------------ verificati
 
     @Test
-    void preferitiEPlaylistSoloPerVerificati() {
+    void soloVerificati() {
         PlaylistForm f = new PlaylistForm();
         f.setTitolo("Viaggio");
         assertThrows(OperazioneNonConsentitaException.class, () -> verificatoService.creaPlaylist("anna", f));
@@ -226,7 +226,7 @@ class ServiziTest {
 
     @Test
     @WithMockUser(roles = "ADMIN")
-    void richiestaDiVerificaApprovata() {
+    void verificaApprovata() {
         RichiestaVerificaForm f = new RichiestaVerificaForm();
         f.setMotivazione("Scrivo di musica da anni.");
         verificatoService.inviaRichiestaVerifica("anna", f);
@@ -261,7 +261,7 @@ class ServiziTest {
 
     @Test
     @WithMockUser(roles = "ADMIN")
-    void unAmministratoreNonRecensisceENonEVerificato() {
+    void adminNonRecensisce() {
         registra("moderatore");
         var admin = accountService.trovaEntita("moderatore");
         admin.setAmministratore(true);
@@ -280,7 +280,7 @@ class ServiziTest {
 
     @Test
     @WithMockUser(roles = "REGISTRATO")
-    void laModerazioneRichiedeAdmin() {
+    void soloAdmin() {
         assertThrows(AuthorizationDeniedException.class, () -> moderazioneService.consultaSegnalazioni());
     }
 }

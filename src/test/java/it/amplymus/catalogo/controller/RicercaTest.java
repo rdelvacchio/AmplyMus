@@ -40,7 +40,7 @@ class RicercaTest {
     @Test void lunghezza101() { nonCerca(cerca("y".repeat(101)), "ricercaTroppoLunga"); }
 
     @Test
-    void gliSpaziEsterniNonContano() {
+    void spaziEsterni() {
         String q = "z".repeat(100);
         cerca("   " + q + "   ");
         cercaCon(q);

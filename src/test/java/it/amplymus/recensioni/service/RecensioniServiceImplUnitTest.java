@@ -93,7 +93,7 @@ class RecensioniServiceImplUnitTest {
 
     @Test
     @DisplayName("TC_2.TF_6 - utente verificato: la recensione viene salvata con l'autore verificato")
-    void scriviRecensioneUtenteVerificato() {
+    void scriviVerificato() {
         Utente giulia = verificato(2, "giulia.rossi");
         when(accountService.trovaEntita("giulia.rossi")).thenReturn(giulia);
         when(catalogoService.ottieniOCrea(TipoContenuto.ALBUM, ID_ALBUM)).thenReturn(album);
@@ -121,7 +121,7 @@ class RecensioniServiceImplUnitTest {
 
     @Test
     @DisplayName("Recensione di un altro utente sullo stesso contenuto: non blocca la scrittura")
-    void recensioneDiAltroUtenteNonBlocca() {
+    void recensioneAltrui() {
         Utente luca = utente(1, "luca.moretti");
         when(recensioneDAO.findByAlbumIdApiOrderByDataDesc(6575789L))
                 .thenReturn(List.of(recensione(10, verificato(2, "giulia.rossi"))));
@@ -182,7 +182,7 @@ class RecensioniServiceImplUnitTest {
     /** Un test ripetuto per ARTISTA, ALBUM e BRANO: copre tutti i rami dello switch sul tipo. */
     @ParameterizedTest(name = "Recensione su {0}: salvata")
     @EnumSource(TipoContenuto.class)
-    void scriviSuOgniTipoDiContenuto(TipoContenuto tipo) {
+    void scriviPerTipo(TipoContenuto tipo) {
         when(accountService.trovaEntita("luca.moretti")).thenReturn(utente(1, "luca.moretti"));
         when(catalogoService.ottieniOCrea(tipo, "27")).thenReturn(album);
         when(recensioneDAO.save(any(Recensione.class))).thenAnswer(inv -> inv.getArgument(0));
@@ -220,7 +220,7 @@ class RecensioniServiceImplUnitTest {
 
     @Test
     @DisplayName("Consulta recensioni da ospite: il 'mi piace' non viene chiesto")
-    void consultaRecensioniOspite() {
+    void recensioniOspite() {
         Recensione r = recensione(10, utente(2, "giulia.rossi"));
         when(recensioneDAO.findByArtistaIdApiOrderByDataDesc(27L)).thenReturn(List.of(r));
 
@@ -232,7 +232,7 @@ class RecensioniServiceImplUnitTest {
 
     @Test
     @DisplayName("Consulta recensioni di un brano: interroga il DAO dei brani")
-    void consultaRecensioniBrano() {
+    void recensioniBrano() {
         assertTrue(recensioni.consultaRecensioni(TipoContenuto.BRANO, "67238735", null).isEmpty());
         verify(recensioneDAO).findByBranoIdApiOrderByDataDesc(67238735L);
     }
@@ -292,7 +292,7 @@ class RecensioniServiceImplUnitTest {
 
     @Test
     @DisplayName("Seguiti senza nessun autore: lista vuota senza interrogare il DAO")
-    void recensioniDiNessunAutore() {
+    void nessunAutore() {
         assertTrue(recensioni.recensioniDiAutori(Set.of(), 0, 10, null).isEmpty());
         verifyNoInteractions(recensioneDAO);
     }

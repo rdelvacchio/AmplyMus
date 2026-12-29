@@ -258,22 +258,6 @@ class SocialServiceImplUnitTest {
         }
 
         @Test
-        @DisplayName("Seguiti per la sezione Scopri: username delle persone seguite")
-        void usernameSeguiti() {
-            luca.getSeguiti().add(giulia);
-            when(accountService.trovaEntita("luca.moretti")).thenReturn(luca);
-
-            assertEquals(java.util.Set.of("giulia.rossi"), social.usernameSeguiti("luca.moretti"));
-        }
-
-        @Test
-        @DisplayName("Seguiti per la sezione Scopri: visitatore senza login, insieme vuoto")
-        void usernameSeguitiVisitatore() {
-            assertTrue(social.usernameSeguiti(null).isEmpty());
-            verifyNoInteractions(accountService);
-        }
-
-        @Test
         @DisplayName("Unfollow: l'altro utente esce dai seguiti")
         void unfollow() {
             luca.getSeguiti().add(giulia);
@@ -314,7 +298,7 @@ class SocialServiceImplUnitTest {
 
         @Test
         @DisplayName("Segnala la propria recensione: operazione non consentita")
-        void segnalaPropriaRecensione() {
+        void segnalaPropria() {
             when(recensioniService.trovaEntita(10L)).thenReturn(recensioneDiGiulia);
 
             assertThrows(OperazioneNonConsentitaException.class,

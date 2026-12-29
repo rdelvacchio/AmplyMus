@@ -15,7 +15,7 @@ import org.springframework.security.web.SecurityFilterChain;
  * 1) /admin/**  -> area riservata: solo ROLE_ADMIN, con la SUA pagina di login /admin/login.
  * 2) tutto il resto -> sito pubblico, login su /login.
  * Il login usa UtenteDetailsService e confronta la password con BCrypt.
- * @EnableMethodSecurity attiva @PreAuthorize sui service (es. ModerazioneServiceImpl).
+ * {@code @EnableMethodSecurity} attiva {@code @PreAuthorize} sui service (es. ModerazioneServiceImpl).
  */
 @Configuration
 @EnableMethodSecurity

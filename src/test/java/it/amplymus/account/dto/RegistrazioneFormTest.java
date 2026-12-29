@@ -36,14 +36,14 @@ class RegistrazioneFormTest {
     }
 
     @Test
-    void passwordDeboliSonoRifiutate() {
+    void passwordDeboli() {
         for (String debole : new String[]{"corta1!", "tuttominuscole1!", "TUTTOMAIUSCOLE1!", "SenzaNumeri!", "SenzaSimboli1", "Con spazio1!"}) {
             assertEquals(Set.of("password"), campiSbagliati(form("mario", "mario@gmail.com", debole)), debole);
         }
     }
 
     @Test
-    void usernameEdEmailSbagliatiSonoRifiutati() {
+    void datiNonValidi() {
         assertTrue(campiSbagliati(form("ma", "mario@gmail.com", "Segreta!2026")).contains("username"));
         assertTrue(campiSbagliati(form("mario rossi", "mario@gmail.com", "Segreta!2026")).contains("username"));
         assertTrue(campiSbagliati(form("mario", "mario@gmail", "Segreta!2026")).contains("email"));

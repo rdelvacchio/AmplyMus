@@ -15,6 +15,7 @@ public interface ArtistaDAO extends JpaRepository<Artista, Long> {
      * Elimina i contenuti che non sono piu' usati da niente (nessuna recensione, nessun preferito).
      * flushAutomatically: prima scrive nel database le eliminazioni gia' fatte nella transazione.
      * @return quanti contenuti sono stati eliminati
+     * @post nessun artista rimasto e' inutilizzato
      */
     @Modifying(flushAutomatically = true)
     @Query(nativeQuery = true, value = """

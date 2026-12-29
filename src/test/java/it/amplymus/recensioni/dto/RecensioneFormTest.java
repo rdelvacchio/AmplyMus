@@ -35,19 +35,19 @@ class RecensioneFormTest {
     @Test void titoloVuoto() { assertEquals(Set.of("titolo"), campiSbagliati(form("", TESTO_OK))); }
     @Test void titoloSoloSpazi() { assertEquals(Set.of("titolo"), campiSbagliati(form("     ", TESTO_OK))); }
     @Test void titoloLunghezza1() { assertTrue(campiSbagliati(form("a", TESTO_OK)).isEmpty()); }
-    @Test void titoloLunghezzaIntermedia() { assertTrue(campiSbagliati(form("b".repeat(50), TESTO_OK)).isEmpty()); }
+    @Test void titoloMedio() { assertTrue(campiSbagliati(form("b".repeat(50), TESTO_OK)).isEmpty()); }
     @Test void titoloLunghezza100() { assertTrue(campiSbagliati(form("c".repeat(100), TESTO_OK)).isEmpty()); }
     @Test void titoloLunghezza101() { assertEquals(Set.of("titolo"), campiSbagliati(form("d".repeat(101), TESTO_OK))); }
 
     @Test void testoVuoto() { assertEquals(Set.of("testo"), campiSbagliati(form(TITOLO_OK, ""))); }
     @Test void testoSoloSpazi() { assertEquals(Set.of("testo"), campiSbagliati(form(TITOLO_OK, "   \n  "))); }
     @Test void testoLunghezza1() { assertTrue(campiSbagliati(form(TITOLO_OK, "a")).isEmpty()); }
-    @Test void testoLunghezzaIntermedia() { assertTrue(campiSbagliati(form(TITOLO_OK, "b".repeat(1000))).isEmpty()); }
+    @Test void testoMedio() { assertTrue(campiSbagliati(form(TITOLO_OK, "b".repeat(1000))).isEmpty()); }
     @Test void testoLunghezza2000() { assertTrue(campiSbagliati(form(TITOLO_OK, "c".repeat(2000))).isEmpty()); }
     @Test void testoLunghezza2001() { assertEquals(Set.of("testo"), campiSbagliati(form(TITOLO_OK, "d".repeat(2001)))); }
 
     @Test
-    void gliSpaziEsterniNonContano() {
+    void spaziEsterni() {
         RecensioneForm f = form("  " + "e".repeat(100) + "  ", "  ok  ");
         assertTrue(campiSbagliati(f).isEmpty());
         assertEquals(100, f.getTitolo().length());

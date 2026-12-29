@@ -72,20 +72,20 @@ class RecensioneDAOTest {
     }
 
     @Test
-    void unaSolaRecensionePerElemento() {
+    void unaPerElemento() {
         recensioneDAO.saveAndFlush(recensione(luca, 5));
         assertThatThrownBy(() -> recensioneDAO.saveAndFlush(recensione(luca, 3)))
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
 
     @Test
-    void valutazioneFuoriScalaRifiutata() {
+    void votoFuoriScala() {
         assertThatThrownBy(() -> recensioneDAO.saveAndFlush(recensione(luca, 6)))
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
 
     @Test
-    void likeCommentiEStatistiche() {
+    void likeEStatistiche() {
         Utente sara = utenteDAO.save(nuovo("sara"));
         Recensione r = recensioneDAO.save(recensione(luca, 4));
         r.getLike().add(sara);
